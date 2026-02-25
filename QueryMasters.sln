@@ -5,6 +5,13 @@ VisualStudioVersion = 17.14.36915.13 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QueryMasters", "QueryMasters\QueryMasters.csproj", "{A52C6D5C-2F0C-45E9-8BC2-70DFD4960541}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
+	ProjectSection(SolutionItems) = preProject
+		.gitignore = .gitignore
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestCalendarApp", "TestCalendarApp\TestCalendarApp.csproj", "{DADCF60E-C846-4333-BAC0-EA0F66F38F17}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +22,10 @@ Global
 		{A52C6D5C-2F0C-45E9-8BC2-70DFD4960541}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A52C6D5C-2F0C-45E9-8BC2-70DFD4960541}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A52C6D5C-2F0C-45E9-8BC2-70DFD4960541}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DADCF60E-C846-4333-BAC0-EA0F66F38F17}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DADCF60E-C846-4333-BAC0-EA0F66F38F17}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DADCF60E-C846-4333-BAC0-EA0F66F38F17}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DADCF60E-C846-4333-BAC0-EA0F66F38F17}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
