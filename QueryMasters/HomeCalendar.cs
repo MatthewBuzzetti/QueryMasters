@@ -545,7 +545,7 @@ namespace Calendar
             var query =  from c in _categories.List()
                         join e in _events.List() on c.Id equals e.Category
                         where e.StartDateTime >= Start && e.StartDateTime <= End
-                        select new { CatId = c.Id, EventId = e.Id, e.StartDateTime, Category = c.Description, e.Details, e.DurationInMinutes, CategoryType = c.Id };
+                        select new { CatId = c.Id, EventId = e.Id, e.StartDateTime, Category = c.Description, e.Details, e.DurationInMinutes, CategoryType = c.Type };
 
             // ------------------------------------------------------------------------
             // create a CalendarItem list with totals,
@@ -573,7 +573,8 @@ namespace Calendar
                     StartDateTime = e.StartDateTime,
                     DurationInMinutes = e.DurationInMinutes,
                     Category = e.Category,
-                    BusyTime = totalBusyTime
+                    BusyTime = totalBusyTime,
+                    CategoryType = e.CategoryType
                 });
             }
 
@@ -1132,7 +1133,9 @@ namespace Calendar
 
                     foreach (var item in CategoryGroup)
                     {
-                        totalCategoryBusyTimeForThisMonth = totalCategoryBusyTimeForThisMonth + item.DurationInMinutes;
+                        if (item.CategoryType != Category.CategoryType.Availability)
+                            totalCategoryBusyTimeForThisMonth = totalCategoryBusyTimeForThisMonth + item.DurationInMinutes;
+
                         details.Add(item);
                     }
 
