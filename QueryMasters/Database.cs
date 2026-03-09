@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Data.SQLite;
 using System.Threading;
+using System.IO;
 
 // ===================================================================
 // Very important notes:
@@ -49,7 +50,10 @@ namespace Calendar
             _connection = new SQLiteConnection(connectionString);
             _connection.Open();
 
+
             CreateTables();
+            InsertDefaultCategories();
+            InsertDefaultCategoryTypes();
         }
 
         private static void CreateTables()
