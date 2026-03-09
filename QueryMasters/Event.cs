@@ -134,11 +134,11 @@ namespace Calendar
         /// </example>
         public Event(int id, DateTime date, int category, Double duration, String details)
         {
-            this.Id = id;
-            this.StartDateTime = date;
-            this.Category = category;
-            this.DurationInMinutes = duration;
-            this.Details = details;
+            _id = id;
+            _startDateTime = date;
+            _category = category;
+            _durationInMinutes = duration;
+            _details = details;
         }
 
         // ====================================================================
@@ -172,12 +172,11 @@ namespace Calendar
         /// </example>
         public Event (Event obj)
         {
-            this.Id = obj.Id;
-            this.StartDateTime = obj.StartDateTime;
-            this.Category = obj.Category;
-            this.DurationInMinutes = obj.DurationInMinutes;
-            this.Details = obj.Details;
-           
+            _id = obj.Id;
+            _startDateTime = obj.StartDateTime;
+            _category = obj.Category;
+            _durationInMinutes = obj.DurationInMinutes;
+            _details = obj.Details;
         }
     }
 }
