@@ -37,7 +37,7 @@ namespace Calendar
         /// An integer that uniquely classifies this category within the <see cref="Categories"/> collection.
         /// </value>
 
-        public int Id { get; set; }
+        public int Id { get; }
 
         /// <summary>
         /// Gets or sets the description of this category.
@@ -45,7 +45,7 @@ namespace Calendar
         /// <value>
         /// A String that describes this info pertaining to this category's description
         /// </value>
-        public String Description { get; set; }
+        public String Description { get;}
 
         /// <summary>
         /// Gets or sets the type of this category
@@ -53,7 +53,7 @@ namespace Calendar
         /// <value>
         /// A <see cref="CategoryType"/> enum value. Types consist of Event, AllDayEvent, Holiday, and Availability.
         /// </value>
-        public CategoryType Type { get; set; }
+        public CategoryType Type { get;}
 
         /// <summary>
         /// Defines the possible types a category can be assigned.
@@ -108,9 +108,18 @@ namespace Calendar
         /// </example>
         public Category(int id, String description, CategoryType type = CategoryType.Event)
         {
-            this.Id = id;
-            this.Description = description;
-            this.Type = type;
+            if (description == null)
+                throw new ArgumentNullException(nameof(description), "Description cannot be null.");
+
+            if (string.IsNullOrWhiteSpace(description))
+                throw new ArgumentException("Description cannot be empty.", nameof(description));
+
+            if (!Enum.IsDefined(typeof(CategoryType), type))
+                throw new ArgumentException($"Invalid category type: {type}", nameof(type));
+
+            Id = id;
+            Description = description;
+            Type = type;
         }
 
         // ====================================================================
@@ -134,6 +143,9 @@ namespace Calendar
         /// </example>
         public Category(Category category)
         {
+            if (category == null)
+                throw new ArgumentNullException(nameof(category), "Category to copy cannot be null.");
+
             this.Id = category.Id;;
             this.Description = category.Description;
             this.Type = category.Type;
