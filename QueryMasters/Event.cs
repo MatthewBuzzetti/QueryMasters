@@ -70,7 +70,7 @@ namespace Calendar
         public Double DurationInMinutes 
         {
             get { return _durationInMinutes; }
-            set { } 
+            set { _durationInMinutes = value; } 
             }
 
         /// <summary>
@@ -82,7 +82,7 @@ namespace Calendar
         public String Details 
         { 
             get { return _details; }
-            set; 
+            set { _details = value; }
         }
 
         /// <summary>
@@ -94,7 +94,7 @@ namespace Calendar
         public int Category 
         {
             get { return _category; }
-            set; 
+            set { _category = value; }
         }
 
         // ====================================================================
