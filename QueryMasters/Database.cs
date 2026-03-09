@@ -128,9 +128,11 @@ namespace Calendar
         // ===================================================================
         public static void existingDatabase(string filename)
         {
-
+            
 
             CloseDatabaseAndReleaseFile();
+
+            if (File.Exists(filename)) {
             
             string connectionString = $"Data Source={filename}; Foreign Keys=1";
             _connection = new SQLiteConnection(connectionString);
