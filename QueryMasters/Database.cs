@@ -110,6 +110,35 @@ namespace Calendar
             }
         }
 
+        private static void InsertDefaultCategories()
+        {
+            using (var cmd = new SQLiteCommand(_connection))
+            {
+                cmd.CommandText = "INSERT INTO categories (Description, TypeId) VALUES (@description, @typeId)";
+                cmd.Parameters.Add("@description", System.Data.DbType.String);
+                cmd.Parameters.Add("@typeId", System.Data.DbType.Int32);
+                // Insert default categories for each category type
+                var defaults = new[]
+                {
+                    ("School", 1),
+                    ("Personal", 1),
+                    ("VideoGames", 1),
+                    ("Medical", 1),
+                    ("Sleep", 1),
+                    ("Vacation", 2),
+                    ("Travel days", 2),
+                    ("Canadian Holidays", 3),
+                    ("US Holidays", 3)
+                };
+
+                foreach (var (description, typeId) in defaults)
+                {
+                    cmd.Parameters["@description"].Value = description;
+                    cmd.Parameters["@typeId"].Value = typeId;
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
         // ===================================================================
         // open an existing database
         // ===================================================================
