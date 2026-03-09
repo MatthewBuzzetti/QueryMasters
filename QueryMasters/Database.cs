@@ -7,26 +7,6 @@ using System.Data.SQLite;
 using System.Threading;
 using System.IO;
 
-// ===================================================================
-// Very important notes:
-// ... To keep everything working smoothly, you should always
-//     dispose of EVERY SQLiteCommand even if you recycle a 
-//     SQLiteCommand variable later on.
-//     EXAMPLE:
-//            Database.newDatabase(GetSolutionDir() + "\\" + filename);
-//            var cmd = new SQLiteCommand(Database.dbConnection);
-//            cmd.CommandText = "INSERT INTO categoryTypes(Description) VALUES('Whatever')";
-//            cmd.ExecuteNonQuery();
-//            cmd.Dispose();
-//
-// ... also dispose of reader objects
-//
-// ... by default, SQLite does not impose Foreign Key Restraints
-//     so to add these constraints, connect to SQLite something like this:
-//            string cs = $"Data Source=abc.sqlite; Foreign Keys=1";
-//            var con = new SQLiteConnection(cs);
-//
-// ===================================================================
 
 
 namespace Calendar
@@ -104,7 +84,7 @@ namespace Calendar
                 cmd.CommandText = "INSERT INTO categoryTypes (Description) VALUES (@description)";
                 cmd.Parameters.Add("@description", System.Data.DbType.String);
 
-                // Insert the 4 category types (matching Category.CategoryType enum)
+               
                 string[] types = { "Event", "AllDayEvent", "Holiday", "Availability" };
                 foreach (string type in types)
                 {
@@ -121,7 +101,7 @@ namespace Calendar
                 cmd.CommandText = "INSERT INTO categories (Description, TypeId) VALUES (@description, @typeId)";
                 cmd.Parameters.Add("@description", System.Data.DbType.String);
                 cmd.Parameters.Add("@typeId", System.Data.DbType.Int32);
-                // Insert default categories for each category type
+                
                 var defaults = new[]
                 {
                     ("School", 1),
@@ -151,18 +131,11 @@ namespace Calendar
 
 
             CloseDatabaseAndReleaseFile();
-
-            // Check if file exists
-            if (!File.Exists(filename))
-            {
-                throw new FileNotFoundException($"Database file not found: {filename}");
-            }
-
-            // Open connection with Foreign Keys enabled
+            
             string connectionString = $"Data Source={filename}; Foreign Keys=1";
             _connection = new SQLiteConnection(connectionString);
             _connection.Open();
-            // your code
+            
         }
 
        

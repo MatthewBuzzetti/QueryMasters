@@ -62,4 +62,10 @@
     <DurationInMinutes>60</DurationInMinutes>
     <Category>2</Category>
   </Event>
+  <Event ID="10">
+    <StartDateTime>2026-03-09 8:40:34 AM</StartDateTime>
+    <Items>McDonalds</Items>
+    <DurationInMinutes>35.27</DurationInMinutes>
+    <Category>14</Category>
+  </Event>
 </Events>
