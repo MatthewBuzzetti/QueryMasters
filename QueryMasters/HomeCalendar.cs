@@ -545,7 +545,7 @@ namespace Calendar
             var query =  from c in _categories.List()
                         join e in _events.List() on c.Id equals e.Category
                         where e.StartDateTime >= Start && e.StartDateTime <= End
-                        select new { CatId = c.Id, EventId = e.Id, e.StartDateTime, Category = c.Description, e.Details, e.DurationInMinutes };
+                        select new { CatId = c.Id, EventId = e.Id, e.StartDateTime, Category = c.Description, e.Details, e.DurationInMinutes, CategoryType = c.Type };
 
             // ------------------------------------------------------------------------
             // create a CalendarItem list with totals,
@@ -562,7 +562,9 @@ namespace Calendar
                 }
 
                 // keep track of running totals
-                totalBusyTime = totalBusyTime + e.DurationInMinutes;
+                if (e.CategoryType != Category.CategoryType.Availability)
+                    totalBusyTime = totalBusyTime + e.DurationInMinutes;
+
                 items.Add(new CalendarItem
                 {
                     CategoryID = e.CatId,
@@ -571,7 +573,8 @@ namespace Calendar
                     StartDateTime = e.StartDateTime,
                     DurationInMinutes = e.DurationInMinutes,
                     Category = e.Category,
-                    BusyTime = totalBusyTime
+                    BusyTime = totalBusyTime,
+                    CategoryType = e.CategoryType
                 });
             }
 
@@ -726,7 +729,10 @@ namespace Calendar
                 var itemsList = new List<CalendarItem>();
                 foreach (var item in MonthGroup)
                 {
-                    total = total + item.DurationInMinutes;
+                    // only count durations for non-availability items
+                    if (item.CategoryType != Category.CategoryType.Availability)
+                        total = total + item.DurationInMinutes;
+
                     itemsList.Add(item);
                 }
 
@@ -890,7 +896,9 @@ namespace Calendar
                 var items = new List<CalendarItem>();
                 foreach (var item in CategoryGroup)
                 {
-                    total = total + item.DurationInMinutes;
+                    if (item.CategoryType != Category.CategoryType.Availability)
+                        total = total + item.DurationInMinutes;
+
                     items.Add(item);
                 }
 
@@ -1125,7 +1133,9 @@ namespace Calendar
 
                     foreach (var item in CategoryGroup)
                     {
-                        totalCategoryBusyTimeForThisMonth = totalCategoryBusyTimeForThisMonth + item.DurationInMinutes;
+                        if (item.CategoryType != Category.CategoryType.Availability)
+                            totalCategoryBusyTimeForThisMonth = totalCategoryBusyTimeForThisMonth + item.DurationInMinutes;
+
                         details.Add(item);
                     }
 
