@@ -132,7 +132,8 @@ namespace Calendar
 
             CloseDatabaseAndReleaseFile();
 
-            if (File.Exists(filename)) {
+            if (File.Exists(filename))
+                throw new FileNotFoundException($"File {filename} does not exist");
             
             string connectionString = $"Data Source={filename}; Foreign Keys=1";
             _connection = new SQLiteConnection(connectionString);
