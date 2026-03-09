@@ -1,69 +1,69 @@
 <Events>
   <Event ID="1">
-    <StartDateTime>2018-01-10 10:00:00 AM</StartDateTime>
+    <StartDateTime>1/10/2018 10:00:00 AM</StartDateTime>
     <Items>
     </Items>
     <DurationInMinutes>40</DurationInMinutes>
     <Category>3</Category>
   </Event>
   <Event ID="2">
-    <StartDateTime>2020-01-09 12:00:00 AM</StartDateTime>
+    <StartDateTime>1/9/2020 12:00:00 AM</StartDateTime>
     <Items>
     </Items>
     <DurationInMinutes>1440</DurationInMinutes>
     <Category>9</Category>
   </Event>
   <Event ID="3">
-    <StartDateTime>2020-01-10 12:00:00 AM</StartDateTime>
+    <StartDateTime>1/10/2020 12:00:00 AM</StartDateTime>
     <Items>
     </Items>
     <DurationInMinutes>1440</DurationInMinutes>
     <Category>9</Category>
   </Event>
   <Event ID="4">
-    <StartDateTime>2020-01-20 11:00:00 AM</StartDateTime>
+    <StartDateTime>1/20/2020 11:00:00 AM</StartDateTime>
     <Items>
     </Items>
     <DurationInMinutes>180</DurationInMinutes>
     <Category>7</Category>
   </Event>
   <Event ID="5">
-    <StartDateTime>2018-01-11 7:30:00 PM</StartDateTime>
+    <StartDateTime>1/11/2018 7:30:00 PM</StartDateTime>
     <Items>
     </Items>
     <DurationInMinutes>15</DurationInMinutes>
     <Category>2</Category>
   </Event>
   <Event ID="6">
-    <StartDateTime>2020-01-01 12:00:00 AM</StartDateTime>
+    <StartDateTime>1/1/2020 12:00:00 AM</StartDateTime>
     <Items>
     </Items>
     <DurationInMinutes>1440</DurationInMinutes>
     <Category>8</Category>
   </Event>
   <Event ID="7">
-    <StartDateTime>2020-01-12 12:00:00 AM</StartDateTime>
+    <StartDateTime>1/12/2020 12:00:00 AM</StartDateTime>
     <Items>
     </Items>
     <DurationInMinutes>1440</DurationInMinutes>
     <Category>11</Category>
   </Event>
   <Event ID="8">
-    <StartDateTime>2018-01-11 10:15:00 AM</StartDateTime>
+    <StartDateTime>1/11/2018 10:15:00 AM</StartDateTime>
     <Items>
     </Items>
     <DurationInMinutes>60</DurationInMinutes>
     <Category>2</Category>
   </Event>
   <Event ID="9">
-    <StartDateTime>2019-01-11 9:30:00 AM</StartDateTime>
+    <StartDateTime>1/11/2019 9:30:00 AM</StartDateTime>
     <Items>
     </Items>
     <DurationInMinutes>60</DurationInMinutes>
     <Category>2</Category>
   </Event>
   <Event ID="10">
-    <StartDateTime>2026-02-26 11:11:07 AM</StartDateTime>
+    <StartDateTime>2/26/2026 10:06:48 AM</StartDateTime>
     <Items>McDonalds</Items>
     <DurationInMinutes>35.27</DurationInMinutes>
     <Category>14</Category>
