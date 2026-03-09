@@ -93,7 +93,22 @@ namespace Calendar
             }
         }
 
+        private static void InsertDefaultCategoryTypes()
+        {
+            using (var cmd = new SQLiteCommand(_connection))
+            {
+                cmd.CommandText = "INSERT INTO categoryTypes (Description) VALUES (@description)";
+                cmd.Parameters.Add("@description", System.Data.DbType.String);
 
+                // Insert the 4 category types (matching Category.CategoryType enum)
+                string[] types = { "Event", "AllDayEvent", "Holiday", "Availability" };
+                foreach (string type in types)
+                {
+                    cmd.Parameters["@description"].Value = type;
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
 
         // ===================================================================
         // open an existing database
