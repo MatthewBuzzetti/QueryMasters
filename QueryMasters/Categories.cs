@@ -516,16 +516,20 @@ namespace Calendar
                         case "event":
                             type = Category.CategoryType.Event;
                             break;
-                        case "allday":
+                        case "alldayevent":
                             type = Category.CategoryType.AllDayEvent;
                             break;
                         case "holiday":
                             type = Category.CategoryType.Holiday;
                             break;
+                        case "availability":  
+                            type = Category.CategoryType.Availability;
+                            break;
                         default:
                             type = Category.CategoryType.Event;
                             break;
                     }
+
                     this.Add(new Category(int.Parse(id), desc, type));
                 }
 

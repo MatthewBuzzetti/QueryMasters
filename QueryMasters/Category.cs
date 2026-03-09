@@ -53,7 +53,7 @@ namespace Calendar
         /// <value>
         /// A <see cref="CategoryType"/> enum value. Types consist of Event, AllDayEvent, Holiday, and Availability.
         /// </value>
-        public CategoryType Type { get;}
+        public CategoryType Type { get; set; }
 
         /// <summary>
         /// Defines the possible types a category can be assigned.
