@@ -104,7 +104,8 @@ namespace Calendar
         /// </example>
         public Categories()
         {
-            SetCategoriesToDefaults();
+           _Categories.Clear();
+            _loa
         }
 
         // ====================================================================
