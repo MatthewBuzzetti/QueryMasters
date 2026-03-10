@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.IO;
 using System.Xml;
+using System.Globalization;
 
 // ============================================================================
 // (c) Sandy Bultena 2018
@@ -262,7 +263,8 @@ namespace Calendar
         public void Delete(int Id)
         {
             int i = _Events.FindIndex(x => x.Id == Id);
-            _Events.RemoveAt(i);
+            if (i >= 0) // this makes it so that it only delets an event if the id is found (if its not zero) - Matthew
+               _Events.RemoveAt(i);
 
         }
 
@@ -333,12 +335,12 @@ namespace Calendar
                         switch (info.Name)
                         {
                             case "StartDateTime":
-                                date = DateTime.Parse(info.InnerText);
+                                date = DateTime.ParseExact(info.InnerText, "M/d/yyyy h:mm:ss tt", System.Globalization.CultureInfo.InvariantCulture);
                                 break;
                             case "DurationInMinutes":
                                 DurationInMinutes = Double.Parse(info.InnerText);
                                 break;
-                            case "Items":
+                            case "Details":
                                 description = info.InnerText;
                                 break;
                             case "Category":
@@ -387,11 +389,11 @@ namespace Calendar
 
                     // child attributes (date, description, DurationInMinutes, category)
                     XmlElement d = doc.CreateElement("StartDateTime");
-                    XmlText dText = doc.CreateTextNode(exp.StartDateTime.ToString());
+                    XmlText dText = doc.CreateTextNode(exp.StartDateTime.ToString("M/d/yyyy h:mm:ss tt", CultureInfo.InvariantCulture));
                     ele.AppendChild(d);
                     d.AppendChild(dText);
 
-                    XmlElement de = doc.CreateElement("Items");
+                    XmlElement de = doc.CreateElement("Details");
                     XmlText deText = doc.CreateTextNode(exp.Details);
                     ele.AppendChild(de);
                     de.AppendChild(deText);

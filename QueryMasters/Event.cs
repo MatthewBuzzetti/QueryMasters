@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -23,9 +24,19 @@ namespace Calendar
     /// </remarks>
     public class Event
     {
+        // =======
+        // Private backfield
+        // =======
+        private readonly int _id;
+        private readonly DateTime _startDateTime;
+        private int _category;
+        private double _durationInMinutes;
+        private string _details;
+
         // ====================================================================
         // Properties
         // ====================================================================
+
 
         /// <summary>
         /// Gets the unique identifier for this event.
@@ -33,7 +44,10 @@ namespace Calendar
         /// <value>
         /// A positive int that uniquely identifies an event in the collection. Automatically assigned when events are created
         /// </value>
-        public int Id { get; }
+        public int Id 
+        {
+            get { return _id; }
+        }
 
         /// <summary>
         /// Gets the StartDateTime for this event
@@ -42,7 +56,10 @@ namespace Calendar
         /// A DateTime representing when the event begins. This value is set when the 
         /// event is created
         /// </value>
-        public DateTime StartDateTime { get;  }
+        public DateTime StartDateTime 
+        { 
+            get { return _startDateTime; }
+        }
 
         /// <summary>
         /// Gets the duration of this event in minutes
@@ -50,7 +67,11 @@ namespace Calendar
         /// <value>
         /// A Double represting the length of the event that is assigned when the event is created.
         /// </value>
-        public Double DurationInMinutes { get; set; }
+        public Double DurationInMinutes 
+        {
+            get { return _durationInMinutes; }
+            set { _durationInMinutes = value; } 
+            }
 
         /// <summary>
         /// Gets additional details about this event. Can be null
@@ -58,7 +79,11 @@ namespace Calendar
         /// <value>
         /// A String represting the following details and circumstances of the event upon its creation.
         /// </value>
-        public String Details { get; set; }
+        public String Details 
+        { 
+            get { return _details; }
+            set { _details = value; }
+        }
 
         /// <summary>
         /// Gets category to categorize this event 
@@ -66,7 +91,11 @@ namespace Calendar
         /// <value> 
         /// A integer that is assigned to the specified category upon its creation, used to classify it.
         /// </value>
-        public int Category { get; set; }
+        public int Category 
+        {
+            get { return _category; }
+            set { _category = value; }
+        }
 
         // ====================================================================
         // Constructor
@@ -105,11 +134,11 @@ namespace Calendar
         /// </example>
         public Event(int id, DateTime date, int category, Double duration, String details)
         {
-            this.Id = id;
-            this.StartDateTime = date;
-            this.Category = category;
-            this.DurationInMinutes = duration;
-            this.Details = details;
+            _id = id;
+            _startDateTime = date;
+            _category = category;
+            _durationInMinutes = duration;
+            _details = details;
         }
 
         // ====================================================================
@@ -143,12 +172,11 @@ namespace Calendar
         /// </example>
         public Event (Event obj)
         {
-            this.Id = obj.Id;
-            this.StartDateTime = obj.StartDateTime;
-            this.Category = obj.Category;
-            this.DurationInMinutes = obj.DurationInMinutes;
-            this.Details = obj.Details;
-           
+            _id = obj.Id;
+            _startDateTime = obj.StartDateTime;
+            _category = obj.Category;
+            _durationInMinutes = obj.DurationInMinutes;
+            _details = obj.Details;
         }
     }
 }

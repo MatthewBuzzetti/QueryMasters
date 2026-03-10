@@ -82,6 +82,12 @@ namespace Calendar
         /// </value>
         public Double BusyTime { get; set; }
 
+
+        /// <summary>
+        /// Gets or sets the CategoryType for this item (Event, AllDayEvent, Holiday, Availability).
+        /// This is used to determine whether the item should contribute to BusyTime.
+        /// </summary>
+        public Category.CategoryType CategoryType { get; set; }
     }
 
 
