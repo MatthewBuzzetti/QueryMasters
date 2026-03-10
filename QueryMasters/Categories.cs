@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.IO;
-using System.Xml;
+﻿using System.Data.SQLite;
 
 // ============================================================================
 // (c) Sandy Bultena 2018
@@ -48,28 +44,7 @@ namespace Calendar
 
     public class Categories
     {
-        private static String DefaultFileName = "calendarCategories.txt";
         private List<Category> _Categories = new List<Category>();
-        private string? _FileName;
-        private string? _DirName;
-
-        // ====================================================================
-        // Properties
-        // ====================================================================
-        /// <summary>
-        /// Gets the filename of the categories file 
-        /// </summary>
-        /// <value>
-        /// The filename  or null if no file has been loaded or saved.
-        /// </value>
-        public String? FileName { get { return _FileName; } }
-        /// <summary>
-        /// Gets the directory path where the categories file is located 
-        /// </summary>
-        /// <value>
-        /// The directory path or null if no file has been loaded or saved.
-        /// </value>
-        public String? DirName { get { return _DirName; } }
 
         // ====================================================================
         // Constructor
@@ -104,8 +79,8 @@ namespace Calendar
         /// </example>
         public Categories()
         {
-           _Categories.Clear();
-            _loa
+            _LoadFromDatabase();
+
         }
 
         // ====================================================================
@@ -159,212 +134,8 @@ namespace Calendar
         }
 
         // ====================================================================
-        // populate categories from a file
-        // if filepath is not specified, read/save in AppData file
-        // Throws System.IO.FileNotFoundException if file does not exist
-        // Throws System.Exception if cannot read the file correctly (parsing XML)
-        // ====================================================================
-
-
-        /// <summary>
-        /// Reads event categories from the specified file and replaces the current set of events.
-        /// </summary>
-        /// <remarks>Reading from a file clears all existing events before loading new ones. If the file
-        /// does not exist, a FileNotFoundException is thrown. If the file cannot be read or is not in the expected XML
-        /// format, exception is thrown.</remarks>
-        /// <param name="filepath">The path to the file to read event categories from. If null or just not specified, the method reads from the
-        /// default data file.</param>
-        ///  /// <exception cref="FileNotFoundException">Thrown when the specified file does not exist.</exception>
-        /// <exception cref="Exception">
-        /// Thrown when the file cannot be read or contains invalid format.
-        /// </exception>
-        /// <example>
-        /// <code>
-        /// <![CDATA[
-        /// Categories category = new Categories();
-        /// 
-        /// try
-        /// {
-        ///     events.ReadFromFile(FilePath); //Load categoruies
-        ///     
-        ///     Console.WriteLine($"Loaded {category.List().Count} categories");
-        /// }
-        /// catch (FileNotFoundException)
-        /// {
-        ///     Console.WriteLine("Catgeory file not found");
-        /// }
-        /// catch (Exception ex)
-        /// {
-        ///     Console.WriteLine($"Error reading categories: {ex.Message}");
-        /// }
-        /// ]]>
-        /// </code>
-        /// </example>
-        public void ReadFromFile(String? filepath = null)
-        {
-
-            // ---------------------------------------------------------------
-            // reading from file resets all the current categories,
-            // ---------------------------------------------------------------
-            _Categories.Clear();
-
-            // ---------------------------------------------------------------
-            // reset default dir/filename to null 
-            // ... filepath may not be valid, 
-            // ---------------------------------------------------------------
-            _DirName = null;
-            _FileName = null;
-
-            // ---------------------------------------------------------------
-            // get filepath name (throws exception if it doesn't exist)
-            // ---------------------------------------------------------------
-            filepath = CalendarFiles.VerifyReadFromFileName(filepath, DefaultFileName);
-
-            // ---------------------------------------------------------------
-            // If file exists, read it
-            // ---------------------------------------------------------------
-            _ReadXMLFile(filepath);
-            _DirName = Path.GetDirectoryName(filepath);
-            _FileName = Path.GetFileName(filepath);
-        }
-
-        // ====================================================================
-        // save to a file
-        // if filepath is not specified, read/save in AppData file
-        // ====================================================================
-
-        /// <summary>
-        /// Saves the current calendar category data to a file in XML format.
-        /// </summary>
-        /// <remarks>If the specified file path is null and no previous file information is available, the
-        /// method uses a default file name and location.
-        /// </remarks>
-        /// <param name="filepath">The path to the file where the data will be saved. If null, the method saves to the default location.</param>
-        /// /// <exception cref="Exception">
-        /// Thrown when the directory does not exist, the file cannot be written, or the file is read-only.
-        /// </exception>
-        /// <example>
-        /// <code>
-        /// <![CDATA[
-        /// Categories category = new Categories();
-        /// 
-        /// category.Add("School", Category.CategoryType.Event);
-        /// category.Add("Canadian Holidays", Category.CategoryType.Holiday);
-        /// categoy.Add("Travel days", Category.CategoryType.AllDayEvent);
-        /// 
-        /// category.SaveToFile(FilePath);
-        /// Console.WriteLine("Categories saved successfully");
-        /// ]]>
-        /// </code>
-        /// </example>
-
-        public void SaveToFile(String? filepath = null)
-        {
-            // ---------------------------------------------------------------
-            // if file path not specified, set to last read file
-            // ---------------------------------------------------------------
-            if (filepath == null && DirName != null && FileName != null)
-            {
-                filepath = DirName + "\\" + FileName;
-            }
-
-            // ---------------------------------------------------------------
-            // just in case filepath doesn't exist, reset path info
-            // ---------------------------------------------------------------
-            _DirName = null;
-            _FileName = null;
-
-            // ---------------------------------------------------------------
-            // get filepath name (throws exception if it doesn't exist)
-            // ---------------------------------------------------------------
-            filepath = CalendarFiles.VerifyWriteToFileName(filepath, DefaultFileName);
-
-            // ---------------------------------------------------------------
-            // save as XML
-            // ---------------------------------------------------------------
-            _WriteXMLFile(filepath);
-
-            // ----------------------------------------------------------------
-            // save filename info for later use
-            // ----------------------------------------------------------------
-            _DirName = Path.GetDirectoryName(filepath);
-            _FileName = Path.GetFileName(filepath);
-        }
-
-        // ====================================================================
-        // set categories to default
-        // ====================================================================
-
-        /// <summary>
-        /// Resets the group of category by clearing all existing categories and replacing them 
-        /// with the standard categories.
-        /// </summary>
-        /// <remarks>
-        /// Any new/custom categories that were previously added will be removed.
-        /// </remarks>
-        /// <example>
-        /// <code>
-        /// <![CDATA[
-        /// Categories categories = new Categories();
-        /// 
-        /// // Add a custom category
-        /// categories.Add("Exercise", Category.CategoryType.Event);
-        /// Console.WriteLine($"Categories after adding: {categories.List().Count}");
-        /// 
-        /// // Reset back to defaults
-        /// categories.SetCategoriesToDefaults();
-        /// Console.WriteLine($"Categories after reset: {categories.List().Count}");
-        /// 
-        /// foreach (Category cat in categories.List())
-        /// {
-        ///     Console.WriteLine($"  {cat.Id}: {cat.Description}");
-        /// }
-        /// ]]>
-        /// </code>
-        /// 
-        /// Console output:
-        /// <code>
-        /// Categories after adding: 10
-        /// Categories after reset: 9
-        ///   1: School
-        ///   2: Personal
-        ///   3: VideoGames
-        ///   4: Medical
-        ///   5: Sleep
-        ///   6: Vacation
-        ///   7: Travel days
-        ///   8: Canadian Holidays
-        ///   9: US Holidays
-        /// </code>
-        /// </example>
-        public void SetCategoriesToDefaults()
-        {
-            // ---------------------------------------------------------------
-            // reset any current categories,
-            // ---------------------------------------------------------------
-            _Categories.Clear();
-
-            // ---------------------------------------------------------------
-            // Add Defaults
-            // ---------------------------------------------------------------
-            Add("School", Category.CategoryType.Event);
-            Add("Personal", Category.CategoryType.Event);
-            Add("VideoGames", Category.CategoryType.Event);
-            Add("Medical", Category.CategoryType.Event);
-            Add("Sleep", Category.CategoryType.Event);
-            Add("Vacation", Category.CategoryType.AllDayEvent);
-            Add("Travel days", Category.CategoryType.AllDayEvent);
-            Add("Canadian Holidays", Category.CategoryType.Holiday);
-            Add("US Holidays", Category.CategoryType.Holiday);
-        }
-
-        // ====================================================================
         // Add category
         // ====================================================================
-        private void Add(Category category)
-        {
-            _Categories.Add(category);
-        }
 
 
         /// <summary>
@@ -406,15 +177,23 @@ namespace Calendar
         ///   12: Family Day (Holiday)
         /// </code>
         /// </example>
-        public void Add(String desc, Category.CategoryType type)
+        public void Add(string desc, Category.CategoryType type)
         {
-            int new_num = 1;
-            if (_Categories.Count > 0)
-            {
-                new_num = (from c in _Categories select c.Id).Max();
-                new_num++;
-            }
-            _Categories.Add(new Category(new_num, desc, type));
+            using var typeCmd = new SQLiteCommand(Database.dbConnection);
+            typeCmd.CommandText = "SELECT Id FROM categoryTypes WHERE Description = @typeName";
+            typeCmd.Parameters.AddWithValue("@typeName", type.ToString());
+            int typeId = Convert.ToInt32(typeCmd.ExecuteScalar());
+
+            using var cmd = new SQLiteCommand(Database.dbConnection);
+            cmd.CommandText = @"
+            INSERT INTO categories (Description, TypeId) 
+            VALUES (@desc, @typeId)";
+            cmd.Parameters.AddWithValue("@desc", desc);
+            cmd.Parameters.AddWithValue("@typeId", typeId);
+            cmd.ExecuteNonQuery();
+
+            _Categories.Clear();
+            _LoadFromDatabase();
         }
 
         // ====================================================================
@@ -442,11 +221,15 @@ namespace Calendar
         /// ]]>
         /// </code>
         /// </example>
-        public void Delete(int Id)
+        public void Delete(int id)
         {
-            int i = _Categories.FindIndex(x => x.Id == Id);
-            if (i >= 0) // Same as in events line 265, needs to find an existing id to actually delete the category
-                _Categories.RemoveAt(i);
+            using var cmd = new SQLiteCommand(Database.dbConnection);
+            cmd.CommandText = "DELETE FROM categories WHERE Id = @id";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.ExecuteNonQuery();
+
+            _Categories.Clear();
+            _LoadFromDatabase();
         }
 
         // ====================================================================
@@ -492,95 +275,32 @@ namespace Calendar
             return newList;
         }
 
-        // ====================================================================
-        // read from an XML file and add categories to our categories list
-        // ====================================================================
-        private void _ReadXMLFile(String filepath)
+
+        private void _LoadFromDatabase()
         {
+            using var cmd = new SQLiteCommand(Database.dbConnection);
+            cmd.CommandText = @"
+            SELECT c.Id, c.Description, ct.Description AS TypeName
+            FROM categories c
+            JOIN categoryTypes ct ON c.TypeId = ct.Id";
 
-            // ---------------------------------------------------------------
-            // read the categories from the xml file, and add to this instance
-            // ---------------------------------------------------------------
-            try
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
             {
-                XmlDocument doc = new XmlDocument();
-                doc.Load(filepath);
+                int id = reader.GetInt32(0);
+                string desc = reader.GetString(1);
+                string typeName = reader.GetString(2);
 
-                foreach (XmlNode category in doc.DocumentElement.ChildNodes)
+                Category.CategoryType type = typeName switch
                 {
-                    String id = (((XmlElement)category).GetAttributeNode("ID")).InnerText;
-                    String typestring = (((XmlElement)category).GetAttributeNode("type")).InnerText;
-                    String desc = ((XmlElement)category).InnerText;
+                    "AllDayEvent" => Category.CategoryType.AllDayEvent,
+                    "Holiday" => Category.CategoryType.Holiday,
+                    "Availability" => Category.CategoryType.Availability,
+                    _ => Category.CategoryType.Event
+                };
 
-                    Category.CategoryType type;
-                    switch (typestring.ToLower())
-                    {
-                        case "event":
-                            type = Category.CategoryType.Event;
-                            break;
-                        case "alldayevent":
-                            type = Category.CategoryType.AllDayEvent;
-                            break;
-                        case "holiday":
-                            type = Category.CategoryType.Holiday;
-                            break;
-                        case "availability":  
-                            type = Category.CategoryType.Availability;
-                            break;
-                        default:
-                            type = Category.CategoryType.Event;
-                            break;
-                    }
-
-                    this.Add(new Category(int.Parse(id), desc, type));
-                }
-
+                _Categories.Add(new Category(id, desc, type));
             }
-            catch (Exception e)
-            {
-                throw new Exception("ReadXMLFile: Reading XML " + e.Message);
-            }
-
-        }
-
-
-        // ====================================================================
-        // write all categories in our list to XML file
-        // ====================================================================
-        private void _WriteXMLFile(String filepath)
-        {
-            try
-            {
-                // create top level element of categories
-                XmlDocument doc = new XmlDocument();
-                doc.LoadXml("<Categories></Categories>");
-
-                // foreach Category, create an new xml element
-                foreach (Category cat in _Categories)
-                {
-                    XmlElement ele = doc.CreateElement("Category");
-                    XmlAttribute attr = doc.CreateAttribute("ID");
-                    attr.Value = cat.Id.ToString();
-                    ele.SetAttributeNode(attr);
-                    XmlAttribute type = doc.CreateAttribute("type");
-                    type.Value = cat.Type.ToString();
-                    ele.SetAttributeNode(type);
-
-                    XmlText text = doc.CreateTextNode(cat.Description);
-                    doc.DocumentElement.AppendChild(ele);
-                    doc.DocumentElement.LastChild.AppendChild(text);
-
-                }
-
-                // write the xml to FilePath
-                doc.Save(filepath);
-
-            }
-            catch (Exception e)
-            {
-                throw new Exception("_WriteXMLFile: Reading XML " + e.Message);
-            }
-
         }
 
     }
