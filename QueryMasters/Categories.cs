@@ -444,7 +444,8 @@ namespace Calendar
         public void Delete(int Id)
         {
             int i = _Categories.FindIndex(x => x.Id == Id);
-            _Categories.RemoveAt(i);
+            if (i >= 0) // Same as in events line 265, needs to find an existing id to actually delete the category
+                _Categories.RemoveAt(i);
         }
 
         // ====================================================================
