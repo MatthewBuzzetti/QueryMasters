@@ -183,7 +183,7 @@ namespace Calendar
         public void Add(string desc, Category.CategoryType type)
         {
             using var typeCmd = new SQLiteCommand(Database.dbConnection);
-            typeCmd.CommandText = "SELECT Id FROM categoryTypes WHERE Description = @typeName";
+            typeCmd.CommandText = "SELECT Id FROM categoryTypes WHERE Type = @typeName";
             typeCmd.Parameters.AddWithValue("@typeName", type.ToString());
             int typeId = Convert.ToInt32(typeCmd.ExecuteScalar());
 
@@ -317,7 +317,7 @@ namespace Calendar
 
             using var cmd = new SQLiteCommand("", (SQLiteConnection)con);
             cmd.CommandText = @"
-            SELECT c.Id, c.Description, ct.Description AS TypeName
+            SELECT c.Id, c.Description, ct.Type AS TypeName
             FROM categories c
             JOIN categoryTypes ct ON c.TypeId = ct.Id";
 
@@ -339,9 +339,6 @@ namespace Calendar
                 _Categories.Add(new Category(id, desc, type));
             }
         }
-
-
-
 
 
 
