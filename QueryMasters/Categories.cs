@@ -279,6 +279,32 @@ namespace Calendar
         }
 
 
+
+
+
+
+
+
+
+
+
+        /// <summary>
+        /// Loads the information from the database
+        /// </summary>
+        /// <param name="con">
+        /// variable to connect to database
+        /// </param>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        ///   
+        /// _connection = con;
+        /// _LoadFromDatabase(_connection);
+        /// 
+        /// 
+        /// ]]>
+        /// </code>
+        /// </example>
         private void _LoadFromDatabase(DbConnection con)
         {
 
@@ -306,6 +332,31 @@ namespace Calendar
                 _Categories.Add(new Category(id, desc, type));
             }
         }
+
+
+
+
+
+
+        /// <summary>
+        /// Resets all the categories to default
+        /// </summary>
+        /// 
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        ///     
+        /// Categories categories = new Categories(conn, true);
+        /// List<Category> originalList = categories.List();
+        /// 
+        /// categories.Add("Another one ", Category.CategoryType.Event);
+        /// 
+        /// categories.SetCategoriesToDefaults();
+        /// 
+        /// ]]>
+        /// </code>
+        /// </example>
+
         public void SetCategoriesToDefaults()
         {
             _Categories.Clear();
