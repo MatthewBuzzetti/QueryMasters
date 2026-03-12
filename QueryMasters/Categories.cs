@@ -1,4 +1,5 @@
-﻿using System.Data.SQLite;
+﻿using System.Data.Common;
+using System.Data.SQLite;
 
 // ============================================================================
 // (c) Sandy Bultena 2018
@@ -45,6 +46,7 @@ namespace Calendar
     public class Categories
     {
         private List<Category> _Categories = new List<Category>();
+        private DbConnection _connection;
 
         // ====================================================================
         // Constructor
@@ -77,9 +79,10 @@ namespace Calendar
         ///   9: US Holidays (Holiday)
         /// </code>
         /// </example>
-        public Categories(var cmd , bool created)
+        public Categories(DbConnection con, bool created)
         {
-            _LoadFromDatabase();
+            _connection = con;
+            _LoadFromDatabase(_connection);
 
         }
 
@@ -193,7 +196,7 @@ namespace Calendar
             cmd.ExecuteNonQuery();
 
             _Categories.Clear();
-            _LoadFromDatabase();
+            _LoadFromDatabase(_connection);
         }
 
         // ====================================================================
@@ -229,7 +232,7 @@ namespace Calendar
             cmd.ExecuteNonQuery();
 
             _Categories.Clear();
-            _LoadFromDatabase();
+            _LoadFromDatabase(_connection);
         }
 
         // ====================================================================
@@ -276,10 +279,10 @@ namespace Calendar
         }
 
 
-        private void _LoadFromDatabase()
-        { 
+        private void _LoadFromDatabase(DbConnection con)
+        {
 
-            using var cmd = new SQLiteCommand(Database.dbConnection);
+            using var cmd = new SQLiteCommand("", (SQLiteConnection)con);
             cmd.CommandText = @"
             SELECT c.Id, c.Description, ct.Description AS TypeName
             FROM categories c

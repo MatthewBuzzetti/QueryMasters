@@ -134,13 +134,6 @@ namespace Calendar
         /// 
         /// </code>
         /// 
-
-        public HomeCalendar()
-        {
-            _categories = new Categories();
-            _events = new Events();
-        }
-
         // -------------------------------------------------------------------
         // Constructor (existing calendar ... must specify file)
         // -------------------------------------------------------------------
