@@ -263,7 +263,7 @@ namespace Calendar
         public void Delete(int Id)
         {
             int i = _Events.FindIndex(x => x.Id == Id);
-            if (i >= 0) // this makes it so that it only delets an event if the id is found (if its not zero) - Matthew
+            if (i != -1) // this makes it so that it only delets an event if the id is found (if its not neg 1) - Matthew
                _Events.RemoveAt(i);
 
         }

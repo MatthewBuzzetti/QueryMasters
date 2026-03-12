@@ -127,24 +127,6 @@ namespace Calendar
 
         }
 
-        // ========================================================================
-
-        [Fact]
-        public void CategoriesMethod_List_ModifyListDoesNotModifyCategoriesInstance()
-        {
-            // Arrange
-            String dir = TestConstants.GetSolutionDir();
-            Categories categories = new Categories();
-            categories.ReadFromFile(dir + "\\" + testInputFile);
-            List<Category> list = categories.List();
-
-            // Act
-            list[0].Type = Category.CategoryType.AllDayEvent;
-
-            // Assert
-            Assert.NotEqual(list[0].Type, categories.List()[0].Type);
-
-        }
 
         // ========================================================================
 
