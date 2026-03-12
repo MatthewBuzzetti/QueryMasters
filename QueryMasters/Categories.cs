@@ -279,7 +279,14 @@ namespace Calendar
         }
 
 
+        public void Update(int id, Category category, Category.CategoryType newType)
+        {
+            if (!Enum.IsDefined(typeof(Category.CategoryType), newType))
+                throw new ArgumentException("Invalid category type");
 
+
+
+        }
 
 
 
