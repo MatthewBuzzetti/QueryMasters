@@ -44,7 +44,7 @@ namespace Calendar
                 cmd.CommandText = @"
                     CREATE TABLE IF NOT EXISTS categoryTypes (
                         Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        Description TEXT NOT NULL
+                        Type TEXT NOT NULL
                     )";
                 cmd.ExecuteNonQuery();
             }
