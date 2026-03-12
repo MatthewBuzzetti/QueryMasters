@@ -277,7 +277,8 @@ namespace Calendar
 
 
         private void _LoadFromDatabase()
-        {
+        { 
+
             using var cmd = new SQLiteCommand(Database.dbConnection);
             cmd.CommandText = @"
             SELECT c.Id, c.Description, ct.Description AS TypeName
