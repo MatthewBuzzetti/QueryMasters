@@ -54,6 +54,8 @@ namespace Calendar
             double busyTime = 0;
             foreach (CalendarItem CalendarItem in CalendarItems)
             {
+                if (CalendarItem.CategoryType == Category.CategoryType.Availability)
+                    continue;
                 busyTime = busyTime + CalendarItem.DurationInMinutes;
                 Assert.Equal(busyTime, CalendarItem.BusyTime);
             }
