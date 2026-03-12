@@ -37,7 +37,7 @@ namespace Calendar
         /// An integer that uniquely classifies this category within the <see cref="Categories"/> collection.
         /// </value>
 
-        public int Id { get; }
+        public int Id { get;}
 
         /// <summary>
         /// Gets or sets the description of this category.
@@ -45,7 +45,7 @@ namespace Calendar
         /// <value>
         /// A String that describes this info pertaining to this category's description
         /// </value>
-        public String Description { get;}
+        public String Description { get; }
 
         /// <summary>
         /// Gets or sets the type of this category
@@ -53,7 +53,7 @@ namespace Calendar
         /// <value>
         /// A <see cref="CategoryType"/> enum value. Types consist of Event, AllDayEvent, Holiday, and Availability.
         /// </value>
-        public CategoryType Type { get; set; } //I left this as public for now due to contridiction between unit tests and solution build errors -Matthew 
+        public CategoryType Type { get;} //I left this as public for now due to contridiction between unit tests and solution build errors -Matthew 
 
         /// <summary>
         /// Defines the possible types a category can be assigned.
