@@ -435,9 +435,9 @@ namespace Calendar
         /// 
         /// int category1 = catgegory.List()[0].Id;
         /// 
-        /// category.delete(category1)
-        /// 
-        /// 
+        /// category.delete(category1);
+        /// bool statement = category.delete(category1);
+        /// Console.WriteLine($"The statement of category object: {statement});
         /// ]]>
         /// </code>
         /// </example>
@@ -450,8 +450,6 @@ namespace Calendar
                 return true; //If delete successfully
             }
             return false; //If delete failed
-
-
         }
 
         // ====================================================================
