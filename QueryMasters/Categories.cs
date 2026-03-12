@@ -279,15 +279,6 @@ namespace Calendar
         }
 
 
-
-
-
-
-
-
-
-
-
         /// <summary>
         /// Loads the information from the database
         /// </summary>
@@ -332,9 +323,6 @@ namespace Calendar
                 _Categories.Add(new Category(id, desc, type));
             }
         }
-
-
-
 
 
 
