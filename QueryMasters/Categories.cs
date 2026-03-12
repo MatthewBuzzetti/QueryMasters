@@ -306,6 +306,22 @@ namespace Calendar
                 _Categories.Add(new Category(id, desc, type));
             }
         }
+        public void SetCategoriesToDefaults()
+        {
+            _Categories.Clear();
+            _Categories.Add(new Category(1, "School", Category.CategoryType.Event));
+            _Categories.Add(new Category(2, "Work", Category.CategoryType.Event));
+            _Categories.Add(new Category(3, "Fun", Category.CategoryType.Event));
+            _Categories.Add(new Category(4, "Medical", Category.CategoryType.Event));
+            _Categories.Add(new Category(5, "Sleep", Category.CategoryType.AllDayEvent));
+            _Categories.Add(new Category(6, "Working", Category.CategoryType.Holiday));
+            _Categories.Add(new Category(7, "On call", Category.CategoryType.Availability));
+            _Categories.Add(new Category(8, "Canadian Holidays", Category.CategoryType.Event));
+            _Categories.Add(new Category(9, "Vacation", Category.CategoryType.Holiday));
+            _Categories.Add(new Category(10, "Wellness days", Category.CategoryType.Availability));
+            _Categories.Add(new Category(11, "Birthdays", Category.CategoryType.Event));
+            _Categories.Add(new Category(11, "Non Standard", Category.CategoryType.Event));
+        }
 
     }
 }
