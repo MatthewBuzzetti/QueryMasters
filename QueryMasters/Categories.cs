@@ -77,7 +77,7 @@ namespace Calendar
         ///   9: US Holidays (Holiday)
         /// </code>
         /// </example>
-        public Categories()
+        public Categories(var cmd , bool created)
         {
             _LoadFromDatabase();
 
