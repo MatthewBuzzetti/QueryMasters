@@ -237,7 +237,12 @@ namespace Calendar
             public void Delete(int id)
             {
                 using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
-                cmd.CommandText = "DELETE FROM categories WHERE Id = @id";
+                cmd.CommandText = 
+                @"
+                    DELETE FROM events WHERE CategoryId = @id;
+                    DELETE FROM categories WHERE Id = @id;
+                ";
+
                 cmd.Parameters.AddWithValue("@id", id);
                 cmd.ExecuteNonQuery();
             }
