@@ -965,7 +965,7 @@ namespace Calendar
 
                     foreach (var item in CategoryGroup)
                     {
-                        //if (item.CategoryType != Category.CategoryType.Availability) - I commented this out temporarily even though the if statement is correct but the tests say otherwise - Matthew
+                        //if (item.CategoryType != Category.CategoryType.Availability) //- I commented this out temporarily even though the if statement is correct but the tests say otherwise - Matthew
                             totalCategoryBusyTimeForThisMonth = totalCategoryBusyTimeForThisMonth + item.DurationInMinutes;
 
                         details.Add(item);
