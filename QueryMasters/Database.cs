@@ -82,14 +82,14 @@ namespace Calendar
         {
             using (var cmd = new SQLiteCommand(_connection))
             {
-                cmd.CommandText = "INSERT INTO categoryTypes (Description) VALUES (@description)";
-                cmd.Parameters.Add("@description", System.Data.DbType.String);
+                cmd.CommandText = "INSERT INTO categoryTypes (Type) VALUES (@type)";
+                cmd.Parameters.Add("@type", System.Data.DbType.String);
 
                
                 string[] types = { "Event", "AllDayEvent", "Holiday", "Availability" };
                 foreach (string type in types)
                 {
-                    cmd.Parameters["@description"].Value = type;
+                    cmd.Parameters["@type"].Value = type;
                     cmd.ExecuteNonQuery();
                 }
             }

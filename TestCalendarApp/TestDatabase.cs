@@ -59,7 +59,7 @@ namespace CalendarCodeTests
             Database.newDatabase(TestConstants.GetSolutionDir() + "\\" + filename);
             var cmd = new SQLiteCommand(Database.dbConnection);
 
-            cmd.CommandText = "INSERT INTO categoryTypes(Description) VALUES('Whatever')";
+            cmd.CommandText = "INSERT INTO categoryTypes(Type) VALUES('Whatever')";
             cmd.ExecuteNonQuery();
             cmd.Dispose();
 
@@ -264,7 +264,7 @@ namespace CalendarCodeTests
             Database.newDatabase(path + "\\" + filename);
             var cmd = new SQLiteCommand(Database.dbConnection);
 
-            cmd.CommandText = "INSERT INTO categoryTypes(Description) VALUES('Whatever')";
+            cmd.CommandText = "INSERT INTO categoryTypes(Type) VALUES('Whatever')";
             cmd.ExecuteNonQuery();
             cmd.Dispose();
 
