@@ -32,8 +32,9 @@ namespace Calendar
 
 
             CreateTables();
-            InsertDefaultCategories();
             InsertDefaultCategoryTypes();
+            InsertDefaultCategories();
+      
         }
 
         private static void CreateTables()

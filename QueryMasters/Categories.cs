@@ -15,18 +15,19 @@ namespace Calendar
     //        - etc
     // ====================================================================
     /// <summary>
-    /// Manages a collection of Category itmes, providing osptions to add, delete, list,
-    /// and arranges categories to XML files. 
+    /// Manages a collection of Category items, providing options to add, delete, list,
+    /// and load categories from a database.
     /// </summary>
     /// <remarks>
     /// The Categories class serves as a container for category definitions used by the calendar system.
-    /// When a new Categories instance is created, it is automatically populated with a standard set of 
-    /// 9 default categories. 
+    /// When a new Categories instance is created, it is automatically populated from the provided
+    /// database connection. The default set of categories includes 12 entries covering events,
+    /// holidays, availability, and all-day events.
     /// </remarks>
     /// <example>
     /// <code>
     /// <![CDATA[
-    /// Categories categories = new Categories();
+    /// Categories categories = new Categories(conn, true);
     /// 
     /// // List all default categories
     /// foreach (Category cat in categories.List())
@@ -52,12 +53,14 @@ namespace Calendar
         // Constructor
         // ====================================================================
         /// <summary>
-        /// Initializes a new instance of the Categories class populated with different categories for varied events.
+        /// Initializes a new instance of the Categories class by loading categories from the provided database connection.
         /// </summary>
+        /// <param name="con">The open database connection used to load and persist categories.</param>
+        /// <param name="created">Indicates whether the database was newly created. Reserved for future use.</param>
         /// <example>
         /// <code>
         /// <![CDATA[
-        /// Categories categories = new Categories();
+        /// Categories categories = new Categories(conn, true);
         /// 
         /// foreach (Category cat in categories.List())
         /// {
@@ -69,14 +72,17 @@ namespace Calendar
         /// Output in console:
         /// <code>
         ///   1: School (Event)
-        ///   2: Personal (Event)
-        ///   3: VideoGames (Event)
+        ///   2: Work (Event)
+        ///   3: Fun (Event)
         ///   4: Medical (Event)
-        ///   5: Sleep (Event)
-        ///   6: Vacation (AllDayEvent)
-        ///   7: Travel days (AllDayEvent)
-        ///   8: Canadian Holidays (Holiday)
-        ///   9: US Holidays (Holiday)
+        ///   5: Sleep (AllDayEvent)
+        ///   6: Working (Holiday)
+        ///   7: On call (Availability)
+        ///   8: Canadian Holidays (Event)
+        ///   9: Vacation (Holiday)
+        ///   10: Wellness days (Availability)
+        ///   11: Birthdays (Event)
+        ///   12: Non Standard (Event)
         /// </code>
         /// </example>
         public Categories(DbConnection con, bool created)
@@ -103,7 +109,7 @@ namespace Calendar
         /// <example>
         /// <code>
         /// <![CDATA[
-        /// Categories categories = new Categories();
+        /// Categories categories = new Categories(conn, true);
         /// 
         /// Category school = categories.GetCategoryFromId(1);
         /// Console.WriteLine($"Found: {school.Description} ({school.Type})");
@@ -128,12 +134,30 @@ namespace Calendar
         /// </example>
         public Category GetCategoryFromId(int i)
         {
-            Category? c = _Categories.Find(x => x.Id == i);
-            if (c == null)
+            using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+            cmd.CommandText = @"
+                SELECT c.Id, c.Description, ct.Type AS TypeName
+                FROM categories c
+                JOIN categoryTypes ct ON c.TypeId = ct.Id
+                WHERE c.Id = @id";
+            cmd.Parameters.AddWithValue("@id", i);
+
+            using var reader = cmd.ExecuteReader();
+            if (!reader.Read())
+                throw new Exception("Cannot find category with id " + i);
+
+            string desc = reader.GetString(1);
+            string typeName = reader.GetString(2);
+
+            Category.CategoryType type = typeName switch
             {
-                throw new Exception("Cannot find category with id " + i.ToString());
-            }
-            return c;
+                "AllDayEvent" => Category.CategoryType.AllDayEvent,
+                "Holiday" => Category.CategoryType.Holiday,
+                "Availability" => Category.CategoryType.Availability,
+                _ => Category.CategoryType.Event
+            };
+
+            return new Category(i, desc, type);
         }
 
         // ====================================================================
@@ -142,22 +166,21 @@ namespace Calendar
 
 
         /// <summary>
-        /// Adds a new category to the collection with the specified description and type.
-        /// The category is automatically assigned an id that is unique.
+        /// Adds a new category to the database with the specified description and type.
         /// </summary>
-        /// <param name="desc">The name or description of the new category (e.g., "Exercise").</param>
+        /// <param name="desc">The name or description of the new category (for example, "Exercise").</param>
         /// <param name="type">
         /// The type of category being added. Valid types are Event, AllDayEvent, 
         /// Holiday, and Availability as defined in <see cref="Category.CategoryType"/>.
         /// </param>
         /// <remarks>
-        /// The new category's ID is automatically determined by finding the current maximum ID 
-        /// in the collection and incrementing it by one. If the collection is empty, the ID starts at 1.
+        /// The new category is inserted into the database with the appropriate TypeId looked up
+        /// from the categoryTypes table. The in-memory list is refreshed from the database after insertion.
         /// </remarks>
         /// <example>
         /// <code>
         /// <![CDATA[
-        /// Categories categories = new Categories();
+        /// Categories categories = new Categories(conn, true);
         /// 
         /// // Add different types of categories
         /// categories.Add("Exercise", Category.CategoryType.Event);
@@ -167,7 +190,7 @@ namespace Calendar
         /// // Show the newly added categories
         /// foreach (Category cat in categories.List())
         /// {
-        ///     if (cat.Id > 9) // Default categories have IDs 1-9
+        ///     if (cat.Id > 12) // Default categories have IDs 1-12
         ///         Console.WriteLine($"  {cat.Id}: {cat.Description} ({cat.Type})");
         /// }
         /// ]]>
@@ -175,19 +198,19 @@ namespace Calendar
         /// 
         /// Sample output:
         /// <code>
-        ///   10: Exercise (Event)
-        ///   11: Summer Break (AllDayEvent)
-        ///   12: Family Day (Holiday)
+        ///   13: Exercise (Event)
+        ///   14: Summer Break (AllDayEvent)
+        ///   15: Family Day (Holiday)
         /// </code>
         /// </example>
         public void Add(string desc, Category.CategoryType type)
         {
-            using var typeCmd = new SQLiteCommand(Database.dbConnection);
+            using var typeCmd = new SQLiteCommand((SQLiteConnection)_connection);
             typeCmd.CommandText = "SELECT Id FROM categoryTypes WHERE Type = @typeName";
             typeCmd.Parameters.AddWithValue("@typeName", type.ToString());
             int typeId = Convert.ToInt32(typeCmd.ExecuteScalar());
 
-            using var cmd = new SQLiteCommand(Database.dbConnection);
+            using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
             cmd.CommandText = @"
             INSERT INTO categories (Description, TypeId) 
             VALUES (@desc, @typeId)";
@@ -204,21 +227,21 @@ namespace Calendar
         // ====================================================================
 
         /// <summary>
-        /// Removes the category with the specified id from the collection.
+        /// Removes the category with the specified id from the database and reloads the in-memory collection.
         /// </summary>
         /// <param name="Id">The unique id of the category to remove.</param>
         /// <example>
         /// <code>
         /// <![CDATA[
-        /// Categories category = new Categories();
+        /// Categories category = new Categories(conn, true);
         /// 
         /// category.Add("School", Category.CategoryType.Event);
         /// category.Add("Canadian Holidays", Category.CategoryType.Holiday);
-        /// categoy.Add("Travel days", Category.CategoryType.AllDayEvent);
+        /// category.Add("Travel days", Category.CategoryType.AllDayEvent);
         /// 
-        /// int category1 = catgegory.List()[0].Id;
+        /// int category1 = category.List()[0].Id;
         /// 
-        /// category.delete(category1)
+        /// category.Delete(category1);
         /// 
         /// 
         /// ]]>
@@ -226,7 +249,7 @@ namespace Calendar
         /// </example>
         public void Delete(int id)
         {
-            using var cmd = new SQLiteCommand(Database.dbConnection);
+            using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
             cmd.CommandText = "DELETE FROM categories WHERE Id = @id";
             cmd.Parameters.AddWithValue("@id", id);
             cmd.ExecuteNonQuery();
@@ -242,26 +265,26 @@ namespace Calendar
         // ====================================================================
 
         /// <summary>
-        /// Returns a list of all events contained in this instance.
+        /// Returns a list of all categories contained in this instance.
         /// </summary>
-        /// <remarks>Each event in the returned list is a copy of the corresponding event in the
-        /// original collection. This makes it so that changes to the returned events do not alter the state of
+        /// <remarks>Each category in the returned list is a copy of the corresponding category in the
+        /// original collection. This makes it so that changes to the returned categories do not alter the state of
         /// this instance.</remarks>
         /// <returns>A new list containing copies of all categories.</returns>
-        /// example>
+        /// <example>
         /// <code>
         /// <![CDATA[
-        /// Categories category = new Categories();
+        /// Categories category = new Categories(conn, true);
         /// 
         /// category.Add("School", Category.CategoryType.Event);
         /// category.Add("Canadian Holidays", Category.CategoryType.Holiday);
-        /// categoy.Add("Travel days", Category.CategoryType.AllDayEvent);
+        /// category.Add("Travel days", Category.CategoryType.AllDayEvent);
         /// 
-        /// // Get a copy of all events
-        /// List<Categories> categoryList = category.List();
+        /// // Get a copy of all categories
+        /// List<Category> categoryList = category.List();
         /// 
-        /// // Display all events
-        /// foreach (Categories cat in categoryList)
+        /// // Display all categories
+        /// foreach (Category cat in categoryList)
         /// {
         ///     Console.WriteLine($"{cat.Id}: {cat.Description} ({cat.Type})");
         /// }
@@ -280,10 +303,10 @@ namespace Calendar
 
 
         /// <summary>
-        /// Loads the information from the database
+        /// Loads the information from the database.
         /// </summary>
         /// <param name="con">
-        /// variable to connect to database
+        /// The connection to the database.
         /// </param>
         /// <example>
         /// <code>
@@ -327,7 +350,7 @@ namespace Calendar
 
 
         /// <summary>
-        /// Resets all the categories to default
+        /// Resets all the categories to default.
         /// </summary>
         /// 
         /// <example>
@@ -347,21 +370,13 @@ namespace Calendar
 
         public void SetCategoriesToDefaults()
         {
+            using var cmd = new SQLiteCommand("", (SQLiteConnection)_connection);
+            cmd.CommandText = "DELETE FROM categories";
+            cmd.ExecuteNonQuery();
+
             _Categories.Clear();
-            _Categories.Add(new Category(1, "School", Category.CategoryType.Event));
-            _Categories.Add(new Category(2, "Work", Category.CategoryType.Event));
-            _Categories.Add(new Category(3, "Fun", Category.CategoryType.Event));
-            _Categories.Add(new Category(4, "Medical", Category.CategoryType.Event));
-            _Categories.Add(new Category(5, "Sleep", Category.CategoryType.AllDayEvent));
-            _Categories.Add(new Category(6, "Working", Category.CategoryType.Holiday));
-            _Categories.Add(new Category(7, "On call", Category.CategoryType.Availability));
-            _Categories.Add(new Category(8, "Canadian Holidays", Category.CategoryType.Event));
-            _Categories.Add(new Category(9, "Vacation", Category.CategoryType.Holiday));
-            _Categories.Add(new Category(10, "Wellness days", Category.CategoryType.Availability));
-            _Categories.Add(new Category(11, "Birthdays", Category.CategoryType.Event));
-            _Categories.Add(new Category(11, "Non Standard", Category.CategoryType.Event));
+            _LoadFromDatabase(_connection);
         }
 
     }
 }
-
