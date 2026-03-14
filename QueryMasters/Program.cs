@@ -15,10 +15,10 @@ namespace QueryMasters
 
         static void Menu()
         {
-            HomeCalendar calendar = new HomeCalendar();
+            string dbPath = "./calendar.db";
+            string eventsPath = "./CalendarApp/test.calendar";
+            HomeCalendar calendar = new HomeCalendar(dbPath, eventsPath, newDB: false);
 
-            string calendarPath = "./CalendarApp/test.calendar";
-            calendar.ReadFromFile(calendarPath);
             bool exit = false;
 
             while (!exit)
@@ -62,7 +62,6 @@ namespace QueryMasters
                         Console.WriteLine("Getting Calendar Items by Category and Month....");
                         Thread.Sleep(2000);
                         var monthCategoryFilter = FilterChoices();
-                        var calendar4 = new HomeCalendar();
                         var result4 = calendar.GetCalendarDictionaryByCategoryAndMonth(monthCategoryFilter.startDate, monthCategoryFilter.endDate, monthCategoryFilter.filterFlag, monthCategoryFilter.categoryID);
                         OrganizeTableInfo(result4, monthCategoryFilter.filterFlag, monthCategoryFilter.categoryID);
                         break;
