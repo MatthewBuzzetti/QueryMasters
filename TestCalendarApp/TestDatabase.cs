@@ -76,7 +76,6 @@ namespace CalendarCodeTests
                 Console.WriteLine($"Found data: {rdr.GetString(1)}");
             }
 
-
             Assert.False(rdr.HasRows, "There is data in the new databse");
 
         }
