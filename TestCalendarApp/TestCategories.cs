@@ -209,7 +209,11 @@ namespace CalendarCodeTests
         {
 
             // Arrange
-            Categories categories = new Categories();
+            String folder = TestConstants.GetSolutionDir();
+            String newDB = $"{folder}\\newDB.db";
+            Database.newDatabase(newDB);
+            SQLiteConnection conn = Database.dbConnection;
+            Categories categories = new Categories(conn, true);
             List<Category> originalList = categories.List();
 
             // modify list of categories
