@@ -302,11 +302,36 @@ namespace Calendar
                 // If file exists, read it
                 string[] filenames = System.IO.File.ReadAllLines(calendarFileName);
 
+
+                if (filenames.Length < 2)
+                {
+                    throw new Exception("Invalid calendar file format : File must contain at least 2 line");
+                }
+
+                if (string.IsNullOrWhiteSpace(filenames[0]) || string.IsNullOrWhiteSpace(filenames[1]))
+                {
+                    throw new Exception("Invalid calendar file format : Category or event filename is empty");
+                }
+
+
                 // ----------------------------------------------------------------
                 // Save information about the calendar file
                 // ----------------------------------------------------------------
                 string? folder = Path.GetDirectoryName(calendarFileName);
                 _FileName = Path.GetFileName(calendarFileName);
+
+                string categoryFilePath = Path.Combine(folder, filenames[0]);
+                string eventsFilePath = Path.Combine(folder, filenames[1]);
+
+                if (!File.Exists(categoryFilePath))
+                {
+                    throw new Exception($"Category file not found : {categoryFilePath}");
+                }
+
+                if (!File.Exists(eventsFilePath))
+                {
+                    throw new FileNotFoundException($"Events file not found : {eventsFilePath}");
+                }
 
                 // read the events and categories from their respective files
                 _categories.ReadFromFile(folder + "\\" + filenames[0]);
