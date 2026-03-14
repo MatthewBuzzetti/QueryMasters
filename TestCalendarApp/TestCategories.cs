@@ -209,13 +209,7 @@ namespace CalendarCodeTests
         {
 
             // Arrange
-            String folder = TestConstants.GetSolutionDir();
-            String newDB = $"{folder}\\newDB.db";
-            Database.newDatabase(newDB);
-            SQLiteConnection conn = Database.dbConnection;
-
-            // Act
-            Categories categories = new Categories(conn, true);
+            Categories categories = new Categories();
             List<Category> originalList = categories.List();
 
             // modify list of categories
@@ -237,6 +231,29 @@ namespace CalendarCodeTests
                 Assert.True(categories.List().Exists(c => c.Description == defaultCat.Description && c.Type == defaultCat.Type));
             }
 
+            // ========================================================================
+
+            //[Fact]
+            //public void CategoriesMethod_UpdateCategory()
+            //{
+            //    // Arrange
+            //    String folder = TestConstants.GetSolutionDir();
+            //    String newDB = $"{folder}\\newDB.db";
+            //    Database.newDatabase(newDB);
+            //    SQLiteConnection conn = Database.dbConnection;
+            //    Categories categories = new Categories(conn, true);
+            //    String newDescr = "Shopping";
+            //    int id = 11;
+
+            //    // Act
+            //    categories.UpdateProperties(id,newDescr, Category.CategoryType.Event);
+            //    Category category = categories.GetCategoryFromId(id);
+
+            //    // Assert 
+            //    Assert.Equal(newDescr, category.Description);
+            //    Assert.Equal(Category.CategoryType.Event, category.Type);
+
+            //
         }
 
         // ========================================================================

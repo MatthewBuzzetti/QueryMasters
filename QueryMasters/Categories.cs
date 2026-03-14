@@ -208,6 +208,46 @@ namespace Calendar
                 cmd.Parameters.AddWithValue("@typeId", typeId);
                 cmd.ExecuteNonQuery();
             }
+            _Categories.Add(new Category(new_num, desc, type));
+        }
+
+        // ====================================================================
+        // Delete category
+        // ====================================================================
+
+        /// <summary>
+        /// Removes the category with the specified id from the collection.
+        /// </summary>
+        /// <param name="Id">The unique id of the category to remove.</param>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// Categories category = new Categories();
+        /// 
+        /// category.Add("School", Category.CategoryType.Event);
+        /// category.Add("Canadian Holidays", Category.CategoryType.Holiday);
+        /// categoy.Add("Travel days", Category.CategoryType.AllDayEvent);
+        /// 
+        /// int category1 = catgegory.List()[0].Id;
+        /// 
+        /// category.delete(category1)
+        /// 
+        /// 
+        /// ]]>
+        /// </code>
+        /// </example>
+        public void Delete(int Id)
+        {
+            int i = _Categories.FindIndex(x => x.Id == Id);
+            if (i != -1) // Same as in events line 265, needs to find an existing id to actually delete the category
+                _Categories.RemoveAt(i);
+        }
+
+        // ====================================================================
+        // Return list of categories
+        // Note:  make new copy of list, so user cannot modify what is part of
+        //        this instance
+        // ====================================================================
 
             // ====================================================================
             // Delete category
