@@ -366,14 +366,33 @@ namespace Calendar
                 seqCmd.CommandText = "DELETE FROM sqlite_sequence WHERE name='categories'";
                 seqCmd.ExecuteNonQuery();
 
-                // Re-insert defaults directly from the defaultCategories table
+                // Insert default categories directly
                 using var insertCmd = new SQLiteCommand((SQLiteConnection)_connection);
-                insertCmd.CommandText = @"
-                INSERT INTO categories (Id, Description, TypeId)
-                SELECT d.Id, d.Description, ct.Id
-                FROM defaultCategories d
-                JOIN categoryTypes ct ON d.TypeName = ct.Type";
-                insertCmd.ExecuteNonQuery();
-            }
+                insertCmd.CommandText = "INSERT INTO categories (Description, TypeId) VALUES (@description, @typeId)";
+                insertCmd.Parameters.Add("@description", System.Data.DbType.String);
+                insertCmd.Parameters.Add("@typeId", System.Data.DbType.Int32);
+
+                // Same defaults as Database.InsertDefaultCategories()
+                var defaults = new[]
+                {
+                    ("School", 1),
+                    ("Personal", 1),
+                    ("VideoGames", 1),
+                    ("Medical", 1),
+                    ("Sleep", 1),
+                    ("Vacation", 2),
+                    ("Travel days", 2),
+                    ("Canadian Holidays", 3),
+                    ("US Holidays", 3)
+                };
+
+                foreach (var (description, typeId) in defaults)
+                {
+                    insertCmd.Parameters["@description"].Value = description;
+                    insertCmd.Parameters["@typeId"].Value = typeId;
+                    insertCmd.ExecuteNonQuery();
+                }
+
         }
+    }
     }
