@@ -4,7 +4,7 @@ using System.IO;
 using System.Collections.Generic;
 using Calendar;
 
-namespace Calendar
+namespace CalendarCodeTests
 {
     public class TestEvents
     {
