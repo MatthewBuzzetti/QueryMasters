@@ -393,6 +393,6 @@ namespace Calendar
                     insertCmd.ExecuteNonQuery();
                 }
 
+            }
         }
-    }
     }

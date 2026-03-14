@@ -70,6 +70,13 @@ namespace CalendarCodeTests
             // Assert
             cmd = new SQLiteCommand("Select * from categoryTypes", Database.dbConnection);
             SQLiteDataReader rdr = cmd.ExecuteReader();
+
+            while (rdr.Read())
+            {
+                Console.WriteLine($"Found data: {rdr.GetString(1)}");
+            }
+
+
             Assert.False(rdr.HasRows, "There is data in the new databse");
 
         }
@@ -161,7 +168,7 @@ namespace CalendarCodeTests
             // Arrange
             string path = TestConstants.GetSolutionDir();
             string filename = "newdb.db";
-            List<String> columns = new List<string>() { "Id", "Description" };
+            List<String> columns = new List<string>() { "Id", "Type" };
 
             // Act
             Database.newDatabase(path + "\\" + filename);

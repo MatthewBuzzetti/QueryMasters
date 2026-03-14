@@ -24,17 +24,21 @@ namespace Calendar
         {
             CloseDatabaseAndReleaseFile();
 
+            if (File.Exists(filename))
+            {
+                File.Delete(filename);
+            }
+
             SQLiteConnection.CreateFile(filename);
 
             string connectionString = $"Data Source={filename}; Foreign Keys=1";
             _connection = new SQLiteConnection(connectionString);
             _connection.Open();
 
-
             CreateTables();
             InsertDefaultCategoryTypes();
             InsertDefaultCategories();
-      
+
         }
 
         private static void CreateTables()
