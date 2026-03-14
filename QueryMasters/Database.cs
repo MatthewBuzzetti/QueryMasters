@@ -24,16 +24,21 @@ namespace Calendar
         {
             CloseDatabaseAndReleaseFile();
 
+            if (File.Exists(filename))
+            {
+                File.Delete(filename);
+            }
+
             SQLiteConnection.CreateFile(filename);
 
             string connectionString = $"Data Source={filename}; Foreign Keys=1";
             _connection = new SQLiteConnection(connectionString);
             _connection.Open();
 
-
             CreateTables();
-            InsertDefaultCategories();
             InsertDefaultCategoryTypes();
+            InsertDefaultCategories();
+
         }
 
         private static void CreateTables()
@@ -44,7 +49,7 @@ namespace Calendar
                 cmd.CommandText = @"
                     CREATE TABLE IF NOT EXISTS categoryTypes (
                         Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        Description TEXT NOT NULL
+                        Type TEXT NOT NULL
                     )";
                 cmd.ExecuteNonQuery();
             }
@@ -81,14 +86,14 @@ namespace Calendar
         {
             using (var cmd = new SQLiteCommand(_connection))
             {
-                cmd.CommandText = "INSERT INTO categoryTypes (Description) VALUES (@description)";
-                cmd.Parameters.Add("@description", System.Data.DbType.String);
+                cmd.CommandText = "INSERT INTO categoryTypes (Type) VALUES (@type)";
+                cmd.Parameters.Add("@type", System.Data.DbType.String);
 
                
                 string[] types = { "Event", "AllDayEvent", "Holiday", "Availability" };
                 foreach (string type in types)
                 {
-                    cmd.Parameters["@description"].Value = type;
+                    cmd.Parameters["@type"].Value = type;
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -132,7 +137,7 @@ namespace Calendar
 
             CloseDatabaseAndReleaseFile();
 
-            if (File.Exists(filename))
+            if (!File.Exists(filename))
                 throw new FileNotFoundException($"File {filename} does not exist");
             
             string connectionString = $"Data Source={filename}; Foreign Keys=1";

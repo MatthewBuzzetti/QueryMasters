@@ -2,7 +2,7 @@
 using Xunit;
 using Calendar;
 
-namespace Calendar
+namespace CalendarCodeTests
 {
     public class TestEvent
     {
