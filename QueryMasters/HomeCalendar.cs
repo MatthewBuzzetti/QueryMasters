@@ -30,9 +30,6 @@ namespace Calendar
     /// </remarks>
     public class HomeCalendar
     {
-     
-        private string? _FileName;
-        private string? _DirName;
         private Categories _categories;
         private Events _events;
 
@@ -48,38 +45,7 @@ namespace Calendar
         /// <value>
         /// The filename or null if no file operations have been performed.
         /// </value>
-        public String? FileName { get { return _FileName; } }
 
-        /// <summary>
-        /// Gets the directory path where the calendar file is located (without filename).
-        /// Returns null if the calendar has not been loaded from or saved to a file.
-        /// </summary>
-        /// <value>
-        /// The directory path or null if no file operations have been performed.
-        /// </value>
-        public String? DirName { get { return _DirName; } }
-
-        /// <summary>
-        /// Gets the full path (directory and filename) of the calendar file.
-        /// Returns null if the calendar has not been loaded from or saved to a file.
-        /// </summary>
-        /// <value>
-        /// The complete file path or null if no file operations have been performed.
-        /// </value>
-        public String? PathName
-        {
-            get
-            {
-                if (_FileName != null && _DirName != null)
-                {
-                    return Path.GetFullPath(_DirName + "\\" + _FileName);
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        }
 
         // Properties (categories and events object)
 
@@ -168,13 +134,6 @@ namespace Calendar
         /// 
         /// </code>
         /// 
-
-        //public HomeCalendar()
-        //{
-        //    _categories = new Categories();
-        //    _events = new Events();
-        //}
-
         // -------------------------------------------------------------------
         // Constructor (existing calendar ... must specify file)
         // -------------------------------------------------------------------
@@ -225,11 +184,27 @@ namespace Calendar
         /// Events: 15
         /// Total calendar items: 15
         /// </code>
-        public HomeCalendar(String calendarFileName)
+        public HomeCalendar(String databaseFile, String eventsXMLFile, bool newDB = false)
         {
-            _categories = new Categories();
+            // if database exists, and user doesn't want a new database, open existing DB
+            if (!newDB && File.Exists(databaseFile))
+            {
+                Database.existingDatabase(databaseFile);
+            }
+
+            // file did not exist, or user wants a new database, so open NEW DB
+            else
+            {
+                Database.newDatabase(databaseFile);
+                newDB = true;
+            }
+
+            // create the category object
+            _categories = new Categories(Database.dbConnection, newDB);
+
+            // create the _events course
             _events = new Events();
-            ReadFromFile(calendarFileName);
+            _events.ReadFromFile(eventsXMLFile);
         }
 
         #region OpenNewAndSave
@@ -289,183 +264,6 @@ namespace Calendar
         /// Number of events: 12
         /// </code>
         /// </example>
-        public void ReadFromFile(String? calendarFileName)
-        {
-            // ---------------------------------------------------------------
-            // read the calendar file and process
-            // ---------------------------------------------------------------
-            try
-            {
-                // get filepath name (throws exception if it doesn't exist)
-                calendarFileName = CalendarFiles.VerifyReadFromFileName(calendarFileName, "");
-
-                // If file not exist, return empty data
-                if (!File.Exists(calendarFileName))
-                {
-                    _categories = new Categories();
-                    _events = new Events();
-                    return;
-                }
-                // If file exists, read it
-                string[] filenames = System.IO.File.ReadAllLines(calendarFileName);
-
-                // Verify the format of file
-                if (filenames.Length < 2)
-                {
-                    throw new Exception("Invalid calendar file format");
-                }
-
-                // ----------------------------------------------------------------
-                // Save information about the calendar file
-                // ----------------------------------------------------------------
-                string? folder = Path.GetDirectoryName(calendarFileName);
-                _FileName = Path.GetFileName(calendarFileName);
-
-                string categoryFilePath = Path.Combine(folder ?? "", filenames[0]);
-                string eventsFilePath = Path.Combine(folder ?? "", filenames[1]);
-
-                if (!File.Exists(categoryFilePath))
-                {
-                    _categories = new Categories();
-                }
-                else
-                {
-                    _categories.ReadFromFile(categoryFilePath);
-                }
-
-                if (!File.Exists(eventsFilePath))
-                {
-                    _events = new Events();
-                }
-                else
-                {
-                    _events.ReadFromFile(eventsFilePath);
-                }
-
-                //    // read the events and categories from their respective files
-                //_categories.ReadFromFile(folder + "\\" + filenames[0]);
-                //_events.ReadFromFile(folder + "\\" + filenames[1]);
-
-                // Save information about calendar file
-                _DirName = Path.GetDirectoryName(calendarFileName);
-                _FileName = Path.GetFileName(calendarFileName);
-
-            }
-
-            // ----------------------------------------------------------------
-            // throw new exception if we cannot get the info that we need
-            // ----------------------------------------------------------------
-            catch (Exception e)
-            {
-                throw new Exception("Could not read calendar info: \n" + e.Message);
-            }
-
-        }
-
-        // ====================================================================
-        // save to a file
-        // saves the following files:
-        //  filepath_events.evts  # events file
-        //  filepath_categories.cats # categories files
-        //  filepath # a file containing the names of the events and categories files.
-        //  Throws exception if we cannot write to that file (ex: invalid dir, wrong permissions)
-        // ====================================================================
-
-        /// <summary>
-        /// Saves the current HomeCalendar data (categories and events) to files. Creates three files: a main calendar file containing references to the category 
-        /// and event files, a categories file, and an events file.
-        /// <remarks>
-        /// The event and events file and two seperate files containing varied info about events
-        /// </remarks>
-        /// </summary>
-        /// <param name="filepath">
-        /// The path where the calendar file should be saved. If null and the calendar was previously loaded 
-        /// from a file, saves to the same location. If null and no previous location exists, saves to the 
-        /// default application data directory. The method automatically creates corresponding category and 
-        /// event files by appending "_categories.cats" and "_events.evts" to the base filename.
-        /// </param>
-        /// <exception cref="Exception">
-        /// Thrown when the directory does not exist, when the file cannot be written (e.g., due to permissions), 
-        /// or when the file is read-only.
-        /// </exception>
-        /// <example>
-        /// 
-        /// <b>Example 1: Creating and saving a new calendar</b>
-        /// 
-        /// <code>
-        /// <![CDATA[
-        /// // Create a new calendar with some events
-        /// HomeCalendar calendar = new HomeCalendar();
-        /// 
-        /// // Add some events
-        /// calendar.events.Add(new DateTime(2024, 2, 1, 9, 0, 0), 1, 60, "Team meeting");
-        /// calendar.events.Add(new DateTime(2024, 2, 1, 14, 0, 0), 2, 30, "Lunch with client");
-        /// calendar.events.Add(new DateTime(2024, 2, 5, 10, 0, 0), 1, 120, "Project presentation");
-        /// 
-        /// try
-        /// {
-        ///     // Save to a specific location
-        ///     calendar.SaveToFile("C:\MyCalendars\work.calendar");
-        ///     
-        ///     Console.WriteLine("Calendar saved successfully");
-        ///     Console.WriteLine($"Saved to: {calendar.PathName}");
-        /// }
-        /// catch (Exception ex)
-        /// {
-        ///     Console.WriteLine($"Error saving calendar: {ex.Message}");
-        /// }
-        /// ]]>
-        /// </code>
-        /// 
-        /// output:
-        /// <code>
-        /// Calendar saved successfully
-        /// Saved to specified output in MyCalendar folder
-        /// </code>
-        /// </example>
-        /// 
-        public void SaveToFile(String filepath)
-        {
-
-            // ---------------------------------------------------------------
-            // just in case filepath doesn't exist, reset path info
-            // ---------------------------------------------------------------
-            _DirName = null;
-            _FileName = null;
-
-            // ---------------------------------------------------------------
-            // get filepath name (throws exception if we can't write to the file)
-            // ---------------------------------------------------------------
-            filepath = CalendarFiles.VerifyWriteToFileName(filepath, "");
-
-            String? path = Path.GetDirectoryName(Path.GetFullPath(filepath));
-            String file = Path.GetFileNameWithoutExtension(filepath);
-            String ext = Path.GetExtension(filepath);
-
-            // ---------------------------------------------------------------
-            // construct file names for events and categories
-            // ---------------------------------------------------------------
-            String eventpath = path + "\\" + file + "_events" + ".evts";
-            String categorypath = path + "\\" + file + "_categories" + ".cats";
-
-            // ---------------------------------------------------------------
-            // save the events and categories into their own files
-            // ---------------------------------------------------------------
-            _events.SaveToFile(eventpath);
-            _categories.SaveToFile(categorypath);
-
-            // ---------------------------------------------------------------
-            // save filenames of events and categories to calendar file
-            // ---------------------------------------------------------------
-            string[] files = { Path.GetFileName(categorypath), Path.GetFileName(eventpath) };
-            System.IO.File.WriteAllLines(filepath, files);
-
-            // ----------------------------------------------------------------
-            // save filename info for later use
-            // ----------------------------------------------------------------
-            _DirName = path;
-            _FileName = Path.GetFileName(filepath);
-        }
         #endregion OpenNewAndSave
 
         #region GetList

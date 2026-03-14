@@ -4,11 +4,12 @@ using System.IO;
 using System.Collections.Generic;
 using Calendar;
 
-namespace Calendar
+namespace CalendarCodeTests
 {
+    [Collection("Sequential")]
     public class TestHomeCalendar_GetCalendarItems
     {
-        string testInputFile = TestConstants.testCalendarFile;
+        string testInputFile = TestConstants.testEventsInputFile;
         
 
         // ========================================================================
@@ -19,13 +20,17 @@ namespace Calendar
         public void HomeCalendarMethod_GetCalendarItems_NoStartEnd_NoFilter()
         {
             // Arrange
+            string folder = TestConstants.GetSolutionDir();
             string inFile = TestConstants.GetSolutionDir() + "\\" + testInputFile;
-            HomeCalendar homeCalendar = new HomeCalendar(inFile);
+            String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{folder}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            HomeCalendar homeCalendar = new HomeCalendar(messyDB,inFile,false);
             List<Event> listEvents = homeCalendar.events.List();
             List<Category> listCategories = homeCalendar.categories.List();
 
             // Act
-            List<CalendarItem> CalendarItems =  homeCalendar.GetCalendarItems(null,null,false,9);
+            List<CalendarItem> CalendarItems = homeCalendar.GetCalendarItems(null, null, false, 9);
 
             // Assert
             Assert.Equal(listEvents.Count, CalendarItems.Count);
@@ -38,14 +43,18 @@ namespace Calendar
                 Assert.Equal(CalendarItem.DurationInMinutes, Event.DurationInMinutes);
                 Assert.Equal(CalendarItem.ShortDescription, Event.Details);
             }
-       }
+        }
 
         [Fact]
         public void HomeCalendarMethod_GetCalendarItems_NoStartEnd_NoFilter_VerifyBusyTimeProperty()
         {
             // Arrange
+            string folder = TestConstants.GetSolutionDir();
             string inFile = TestConstants.GetSolutionDir() + "\\" + testInputFile;
-            HomeCalendar homeCalendar = new HomeCalendar(inFile);
+            String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{folder}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            HomeCalendar homeCalendar = new HomeCalendar(messyDB, inFile, false);
 
             // Act
             List<CalendarItem> CalendarItems = homeCalendar.GetCalendarItems(null, null, false, 9);
@@ -68,8 +77,12 @@ namespace Calendar
         public void HomeCalendarMethod_GetCalendarItems_NoStartEnd_FilterbyCategory()
         {
             // Arrange
+            string folder = TestConstants.GetSolutionDir();
             string inFile = TestConstants.GetSolutionDir() + "\\" + testInputFile;
-            HomeCalendar homeCalendar = new HomeCalendar(inFile);
+            String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{folder}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            HomeCalendar homeCalendar = new HomeCalendar(messyDB, inFile, false);
             int filterCategory = 2;
             List<Event> listEvents = TestConstants.filteredbyCat2();
             List<Category> listCategories = homeCalendar.categories.List();
@@ -96,8 +109,12 @@ namespace Calendar
         public void HomeCalendarMethod_GetCalendarItems_2018_filterDate()
         {
             // Arrange
+            string folder = TestConstants.GetSolutionDir();
             string inFile = TestConstants.GetSolutionDir() + "\\" + testInputFile;
-            HomeCalendar homeCalendar = new HomeCalendar(inFile);
+            String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{folder}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            HomeCalendar homeCalendar = new HomeCalendar(messyDB, inFile, false);
             List<Event> listEvents = TestConstants.filteredbyYear2018();
             List<Category> listCategories = homeCalendar.categories.List();
 
@@ -123,15 +140,19 @@ namespace Calendar
         public void HomeCalendarMethod_GetCalendarItems_NoStartEnd_verifyBusyTime()
         {
             // Arrange
+            string folder = TestConstants.GetSolutionDir();
             string inFile = TestConstants.GetSolutionDir() + "\\" + testInputFile;
-            HomeCalendar homeCalendar = new HomeCalendar(inFile);
+            String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{folder}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            HomeCalendar homeCalendar = new HomeCalendar(messyDB, inFile, false);
             List<Event> listEvents = TestConstants.filteredbyCat2();
             List<Category> listCategories = homeCalendar.categories.List();
 
             // Act
             List<CalendarItem> CalendarItems = homeCalendar.GetCalendarItems(null, null,  true, 2);
             double total = CalendarItems[CalendarItems.Count-1].BusyTime;
-            
+
 
             // Assert
             Assert.Equal(TestConstants.filteredbyCat2Total, total);
@@ -143,8 +164,12 @@ namespace Calendar
         public void HomeCalendarMethod_GetCalendarItems_2018_filterDateAndCat10()
         {
             // Arrange
+            string folder = TestConstants.GetSolutionDir();
             string inFile = TestConstants.GetSolutionDir() + "\\" + testInputFile;
-            HomeCalendar homeCalendar = new HomeCalendar(inFile);
+            String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{folder}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            HomeCalendar homeCalendar = new HomeCalendar(messyDB, inFile, false);
             List<Event> listEvents = TestConstants.filteredbyYear2018AndCategory3();
             List<Category> listCategories = homeCalendar.categories.List();
 

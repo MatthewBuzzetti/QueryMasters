@@ -1,0 +1,420 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using System.Xml;
+using System.Data.SQLite;
+
+// ============================================================================
+// (c) Sandy Bultena 2018
+// * Released under the GNU General Public License
+// ============================================================================
+
+namespace Calendar
+{
+    // ====================================================================
+    // CLASS: categories
+    //        - A collection of category items,
+    //        - Read / write to file
+    //        - etc
+    // ====================================================================
+    /// <summary>
+    /// Manages a collection of Category itmes, providing osptions to add, delete, list,
+    /// and arranges categories to XML files. 
+    /// </summary>
+    /// <remarks>
+    /// The Categories class serves as a container for category definitions used by the calendar system.
+    /// When a new Categories instance is created, it is automatically populated with a standard set of 
+    /// 9 default categories. 
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// <![CDATA[
+    /// Categories categories = new Categories();
+    /// 
+    /// // List all default categories
+    /// foreach (Category cat in categories.List())
+    /// {
+    ///     Console.WriteLine($"{cat.Id}: {cat.Description} ({cat.Type})");
+    /// }
+    /// 
+    /// //adding custom category
+    /// categories.Add("Exercise", Category.CategoryType.Event);
+    /// 
+    /// Category school = categories.GetCategoryFromId(1);
+    /// Console.WriteLine($"\nCategory 1: {school.Description}");
+    /// ]]>
+    /// </code>
+    /// </example>
+
+    public class Categories
+    {
+        private static String DefaultFileName = "calendarCategories.txt";
+        private List<Category> _Categories = new List<Category>();
+        private string? _FileName;
+        private string? _DirName;
+
+        // ====================================================================
+        // Properties
+        // ====================================================================
+        /// <summary>
+        /// Gets the filename of the categories file 
+        /// </summary>
+        /// <value>
+        /// The filename  or null if no file has been loaded or saved.
+        /// </value>
+        public String? FileName { get { return _FileName; } }
+        /// <summary>
+        /// Gets the directory path where the categories file is located 
+        /// </summary>
+        /// <value>
+        /// The directory path or null if no file has been loaded or saved.
+        /// </value>
+        public String? DirName { get { return _DirName; } }
+
+        // ====================================================================
+        // Constructor
+        // ====================================================================
+        /// <summary>
+        /// Initializes a new instance of the Categories class populated with different categories for varied events.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// Categories categories = new Categories();
+        /// 
+        /// foreach (Category cat in categories.List())
+        /// {
+        ///     Console.WriteLine($"  {cat.Id}: {cat.Description} ({cat.Type})");
+        /// }
+        /// ]]>
+        /// </code>
+        /// 
+        /// Output in console:
+        /// <code>
+        ///   1: School (Event)
+        ///   2: Personal (Event)
+        ///   3: VideoGames (Event)
+        ///   4: Medical (Event)
+        ///   5: Sleep (Event)
+        ///   6: Vacation (AllDayEvent)
+        ///   7: Travel days (AllDayEvent)
+        ///   8: Canadian Holidays (Holiday)
+        ///   9: US Holidays (Holiday)
+        /// </code>
+        /// </example>
+        public Categories()
+        {
+           _LoadFromDatabase();
+            
+        }
+
+        // ====================================================================
+        // get a specific category from the list where the id is the one specified
+        // ====================================================================
+
+        /// <summary>
+        /// Retrieves a specific category from the collection by its id.
+        /// </summary>
+        /// <param name="i">The unique id of the category to retrieve.</param>
+        /// <returns>
+        /// The Category object whose Id matches the specified identifier.
+        /// </returns>
+        /// <exception cref="Exception">
+        /// Thrown when no category with the specified ID exists in the collection.
+        /// </exception>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// Categories categories = new Categories();
+        /// 
+        /// Category school = categories.GetCategoryFromId(1);
+        /// Console.WriteLine($"Found: {school.Description} ({school.Type})");
+        /// 
+        /// //invalid category try- catch
+        /// try
+        /// {
+        ///     Category invalid = categories.GetCategoryFromId(20);
+        /// }
+        /// catch (Exception ex)
+        /// {
+        ///     Console.WriteLine(ex.Message);
+        /// }
+        /// ]]>
+        /// </code>
+        /// 
+        /// Sample output:
+        /// <code>
+        /// Found: School (Event)
+        /// Cannot find category with id 20
+        /// </code>
+        /// </example>
+        public Category GetCategoryFromId(int i)
+        {
+            Category? c = _Categories.Find(x => x.Id == i);
+            if (c == null)
+            {
+                throw new Exception("Cannot find category with id " + i.ToString());
+            }
+            return c;
+        }
+
+        // ====================================================================
+        // populate categories from a file
+        // if filepath is not specified, read/save in AppData file
+        // Throws System.IO.FileNotFoundException if file does not exist
+        // Throws System.Exception if cannot read the file correctly (parsing XML)
+        // ====================================================================
+
+
+        /// <summary>
+        /// Reads event categories from the specified file and replaces the current set of events.
+        /// </summary>
+        /// <remarks>Reading from a file clears all existing events before loading new ones. If the file
+        /// does not exist, a FileNotFoundException is thrown. If the file cannot be read or is not in the expected XML
+        /// format, exception is thrown.</remarks>
+        /// <param name="filepath">The path to the file to read event categories from. If null or just not specified, the method reads from the
+        /// default data file.</param>
+        ///  /// <exception cref="FileNotFoundException">Thrown when the specified file does not exist.</exception>
+        /// <exception cref="Exception">
+        /// Thrown when the file cannot be read or contains invalid format.
+        /// </exception>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// Categories category = new Categories();
+        /// 
+        /// try
+        /// {
+        ///     events.ReadFromFile(FilePath); //Load categoruies
+        ///     
+        ///     Console.WriteLine($"Loaded {category.List().Count} categories");
+        /// }
+        /// catch (FileNotFoundException)
+        /// {
+        ///     Console.WriteLine("Catgeory file not found");
+        /// }
+        /// catch (Exception ex)
+        /// {
+        ///     Console.WriteLine($"Error reading categories: {ex.Message}");
+        /// }
+        /// ]]>
+        /// </code>
+        /// </example>
+        /// 
+
+
+      
+
+        // ====================================================================
+        // set categories to default
+        // ====================================================================
+
+        /// <summary>
+        /// Resets the group of category by clearing all existing categories and replacing them 
+        /// with the standard categories.
+        /// </summary>
+        /// <remarks>
+        /// Any new/custom categories that were previously added will be removed.
+        /// </remarks>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// Categories categories = new Categories();
+        /// 
+        /// // Add a custom category
+        /// categories.Add("Exercise", Category.CategoryType.Event);
+        /// Console.WriteLine($"Categories after adding: {categories.List().Count}");
+        /// 
+        /// // Reset back to defaults
+        /// categories.SetCategoriesToDefaults();
+        /// Console.WriteLine($"Categories after reset: {categories.List().Count}");
+        /// 
+        /// foreach (Category cat in categories.List())
+        /// {
+        ///     Console.WriteLine($"  {cat.Id}: {cat.Description}");
+        /// }
+        /// ]]>
+        /// </code>
+        /// 
+        /// Console output:
+        /// <code>
+        /// Categories after adding: 10
+        /// Categories after reset: 9
+        ///   1: School
+        ///   2: Personal
+        ///   3: VideoGames
+        ///   4: Medical
+        ///   5: Sleep
+        ///   6: Vacation
+        ///   7: Travel days
+        ///   8: Canadian Holidays
+        ///   9: US Holidays
+        /// </code>
+        /// </example>
+
+        // ====================================================================
+        // Add category
+        // ====================================================================
+        private void Add(Category category)
+        {
+            _Categories.Add(category);
+        }
+
+
+        /// <summary>
+        /// Adds a new category to the collection with the specified description and type.
+        /// The category is automatically assigned an id that is unique.
+        /// </summary>
+        /// <param name="desc">The name or description of the new category (e.g., "Exercise").</param>
+        /// <param name="type">
+        /// The type of category being added. Valid types are Event, AllDayEvent, 
+        /// Holiday, and Availability as defined in <see cref="Category.CategoryType"/>.
+        /// </param>
+        /// <remarks>
+        /// The new category's ID is automatically determined by finding the current maximum ID 
+        /// in the collection and incrementing it by one. If the collection is empty, the ID starts at 1.
+        /// </remarks>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// Categories categories = new Categories();
+        /// 
+        /// // Add different types of categories
+        /// categories.Add("Exercise", Category.CategoryType.Event);
+        /// categories.Add("Summer Break", Category.CategoryType.AllDayEvent);
+        /// categories.Add("Family Day", Category.CategoryType.Holiday);
+        /// 
+        /// // Show the newly added categories
+        /// foreach (Category cat in categories.List())
+        /// {
+        ///     if (cat.Id > 9) // Default categories have IDs 1-9
+        ///         Console.WriteLine($"  {cat.Id}: {cat.Description} ({cat.Type})");
+        /// }
+        /// ]]>
+        /// </code>
+        /// 
+        /// Sample output:
+        /// <code>
+        ///   10: Exercise (Event)
+        ///   11: Summer Break (AllDayEvent)
+        ///   12: Family Day (Holiday)
+        /// </code>
+        /// </example>
+        public void Add(String desc, Category.CategoryType type)
+        {
+            int new_num = 1;
+            if (_Categories.Count > 0)
+            {
+                new_num = (from c in _Categories select c.Id).Max();
+                new_num++;
+            }
+            _Categories.Add(new Category(new_num, desc, type));
+        }
+
+        // ====================================================================
+        // Delete category
+        // ====================================================================
+
+        /// <summary>
+        /// Removes the category with the specified id from the collection.
+        /// </summary>
+        /// <param name="Id">The unique id of the category to remove.</param>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// Categories category = new Categories();
+        /// 
+        /// category.Add("School", Category.CategoryType.Event);
+        /// category.Add("Canadian Holidays", Category.CategoryType.Holiday);
+        /// categoy.Add("Travel days", Category.CategoryType.AllDayEvent);
+        /// 
+        /// int category1 = catgegory.List()[0].Id;
+        /// 
+        /// category.delete(category1)
+        /// 
+        /// 
+        /// ]]>
+        /// </code>
+        /// </example>
+        public void Delete(int Id)
+        {
+            int i = _Categories.FindIndex(x => x.Id == Id);
+            if (i >= 0) // Same as in events line 265, needs to find an existing id to actually delete the category
+                _Categories.RemoveAt(i);
+        }
+
+        // ====================================================================
+        // Return list of categories
+        // Note:  make new copy of list, so user cannot modify what is part of
+        //        this instance
+        // ====================================================================
+
+        /// <summary>
+        /// Returns a list of all events contained in this instance.
+        /// </summary>
+        /// <remarks>Each event in the returned list is a copy of the corresponding event in the
+        /// original collection. This makes it so that changes to the returned events do not alter the state of
+        /// this instance.</remarks>
+        /// <returns>A new list containing copies of all categories.</returns>
+        /// example>
+        /// <code>
+        /// <![CDATA[
+        /// Categories category = new Categories();
+        /// 
+        /// category.Add("School", Category.CategoryType.Event);
+        /// category.Add("Canadian Holidays", Category.CategoryType.Holiday);
+        /// categoy.Add("Travel days", Category.CategoryType.AllDayEvent);
+        /// 
+        /// // Get a copy of all events
+        /// List<Categories> categoryList = category.List();
+        /// 
+        /// // Display all events
+        /// foreach (Categories cat in categoryList)
+        /// {
+        ///     Console.WriteLine($"{cat.Id}: {cat.Description} ({cat.Type})");
+        /// }
+        /// ]]>
+        /// </code>
+        /// </example>
+        public List<Category> List()
+        {
+            List<Category> newList = new List<Category>();
+            foreach (Category category in _Categories)
+            {
+                newList.Add(new Category(category));
+            }
+            return newList;
+        }
+
+
+        private void _LoadFromDatabase()
+        {
+            using var cmd = new SQLiteCommand(Database.dbConnection);
+            cmd.CommandText = @"
+            SELECT c.Id, c.Description, ct.Description AS TypeName
+            FROM categories c
+            JOIN categoryTypes ct ON c.TypeId = ct.Id";
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                int id = reader.GetInt32(0);
+                string desc = reader.GetString(1);
+                string typeName = reader.GetString(2);
+
+                Category.CategoryType type = typeName switch
+                {
+                    "AllDayEvent" => Category.CategoryType.AllDayEvent,
+                    "Holiday" => Category.CategoryType.Holiday,
+                    "Availability" => Category.CategoryType.Availability,
+                    _ => Category.CategoryType.Event
+                };
+
+                _Categories.Add(new Category(id, desc, type));
+            }
+        }
+
+    }
+}
+
