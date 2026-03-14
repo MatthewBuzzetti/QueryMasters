@@ -299,8 +299,21 @@ namespace Calendar
                 // get filepath name (throws exception if it doesn't exist)
                 calendarFileName = CalendarFiles.VerifyReadFromFileName(calendarFileName, "");
 
+                // If file not exist, return empty data
+                if (!File.Exists(calendarFileName))
+                {
+                    _categories = new Categories();
+                    _events = new Events();
+                    return;
+                }
                 // If file exists, read it
                 string[] filenames = System.IO.File.ReadAllLines(calendarFileName);
+
+                // Verify the format of file
+                if (filenames.Length < 2)
+                {
+                    throw new Exception("Invalid calendar file format");
+                }
 
                 // ----------------------------------------------------------------
                 // Save information about the calendar file
@@ -308,9 +321,30 @@ namespace Calendar
                 string? folder = Path.GetDirectoryName(calendarFileName);
                 _FileName = Path.GetFileName(calendarFileName);
 
-                // read the events and categories from their respective files
-                _categories.ReadFromFile(folder + "\\" + filenames[0]);
-                _events.ReadFromFile(folder + "\\" + filenames[1]);
+                string categoryFilePath = Path.Combine(folder ?? "", filenames[0]);
+                string eventsFilePath = Path.Combine(folder ?? "", filenames[1]);
+
+                if (!File.Exists(categoryFilePath))
+                {
+                    _categories = new Categories();
+                }
+                else
+                {
+                    _categories.ReadFromFile(categoryFilePath);
+                }
+
+                if (!File.Exists(eventsFilePath))
+                {
+                    _events = new Events();
+                }
+                else
+                {
+                    _events.ReadFromFile(eventsFilePath);
+                }
+
+                //    // read the events and categories from their respective files
+                //_categories.ReadFromFile(folder + "\\" + filenames[0]);
+                //_events.ReadFromFile(folder + "\\" + filenames[1]);
 
                 // Save information about calendar file
                 _DirName = Path.GetDirectoryName(calendarFileName);
