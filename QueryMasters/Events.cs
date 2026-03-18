@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using System.IO;
 using System.Xml;
 using System.Globalization;
+using System.Data.Common;
+using System.Data.SQLite;
 
 // ============================================================================
 // (c) Sandy Bultena 2018
@@ -32,6 +34,25 @@ namespace Calendar
         private List<Event> _Events = new List<Event>();
         private string _FileName;
         private string _DirName;
+
+
+        // ======================   NEW STUFF FOR THE DATABASE   ======================
+
+        private DbConnection _connection;   //    *** FIELD TO STORE DATABASE CONNECTION  ***
+
+        public Events(DbConnection con)     //    *** CONSTRUCTOR FOR EVENTS, WHICH REQUIRES A DATABASE CONNECTION TO ADD, REMOVE AND RETREIVE  ***    
+        {
+            _connection = con;
+        }
+
+        private void _LoadFromDatabase(DbConnection con)    // ***  LOAD THE EVENTS FROM THE DATABASE  ***
+        {
+
+        }
+
+        /// ====================== ====================== ======================
+
+
 
         // ====================================================================
         // Properties
@@ -190,8 +211,6 @@ namespace Calendar
             _FileName = Path.GetFileName(filepath);
         }
 
-
-
         // ====================================================================
         // Add Event
         // ====================================================================
@@ -266,6 +285,17 @@ namespace Calendar
             if (i != -1) // this makes it so that it only delets an event if the id is found (if its not neg 1) - Matthew
                _Events.RemoveAt(i);
 
+
+            using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+            cmd.CommandText =
+            @"
+                    DELETE FROM events WHERE CategoryId = @id;
+                    
+            ";
+
+                cmd.ExecuteNonQuery();
+            
+  
         }
 
         // ====================================================================
