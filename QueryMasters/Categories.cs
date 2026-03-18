@@ -256,40 +256,30 @@ namespace Calendar
                 cmd.ExecuteNonQuery();
             }
 
-            // ====================================================================
-            // Return list of categories
-            // Note:  make new copy of list, so user cannot modify what is part of
-            //        this instance
-            // ====================================================================
+        // ====================================================================
+        // Return list of Events
+        // Note:  make new copy of list, so user cannot modify what is part of
+        //        this instance
+        // ====================================================================
 
-            /// <summary>
-            /// Returns a list of all categories contained in this instance.
-            /// </summary>
-            /// <remarks>Each category in the returned list is a copy of the corresponding category in the
-            /// original collection. This makes it so that changes to the returned categories do not alter the state of
-            /// this instance.</remarks>
-            /// <returns>A new list containing copies of all categories.</returns>
-            /// <example>
-            /// <code>
-            /// <![CDATA[
-            /// Categories category = new Categories(conn, true);
-            /// 
-            /// category.Add("School", Category.CategoryType.Event);
-            /// category.Add("Canadian Holidays", Category.CategoryType.Holiday);
-            /// category.Add("Travel days", Category.CategoryType.AllDayEvent);
-            /// 
-            /// // Get a copy of all categories
-            /// List<Category> categoryList = category.List();
-            /// 
-            /// // Display all categories
-            /// foreach (Category cat in categoryList)
-            /// {
-            ///     Console.WriteLine($"{cat.Id}: {cat.Description} ({cat.Type})");
-            /// }
-            /// ]]>
-            /// </code>
-            /// </example>
-            public List<Category> List()
+        /// <summary>
+        /// Returns a list of all events stored in the database, sorted by Id.
+        /// </summary>
+        /// <returns>A list of Event objects.</returns>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// Events events = new Events(conn, false);
+        /// List<Event> allEvents = events.List();
+        /// 
+        /// foreach (Event evt in allEvents)
+        /// {
+        ///     Console.WriteLine($"Event {evt.Id}: {evt.Details} at {evt.StartDateTime}");
+        /// }
+        /// ]]>
+        /// </code>
+        /// </example>
+        public List<Category> List()
             {
                 List<Category> list = new List<Category>();
 
@@ -344,7 +334,7 @@ namespace Calendar
             /// </code>
             /// </example>
             private void _LoadFromDatabase(DbConnection con) { }
-
+            
             /// <summary>
             /// Resets all the categories to default.
             /// </summary>
