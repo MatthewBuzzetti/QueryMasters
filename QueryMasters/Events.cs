@@ -425,7 +425,19 @@ namespace Calendar
             string connection = "_";
 
             string InsertSQL = @"
-                INSERT INTO ";
+                INSERT INTO Events,
+                (Id, StartDateTime, CategoryId, DurationInMinuites, Details)
+                Values
+                (@Id, @StartDateTime, @CategoryId, @DurationInMinuites, @Details)";
+
+            try
+            {
+
+            }
+            catch
+            {
+
+            }
         }
 
     }
