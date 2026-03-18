@@ -291,7 +291,7 @@ namespace Calendar
             /// </example>
             public List<Category> List()
             {
-                var list = new List<Category>();
+                List<Category> list = new List<Category>();
 
                 using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
                 cmd.CommandText = @"
