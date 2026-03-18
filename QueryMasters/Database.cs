@@ -86,90 +86,90 @@ namespace Calendar
     }
 
 
-private static void InsertDefaultCategoryTypes()
-{
-    using (var cmd = new SQLiteCommand(_connection))
-    {
-        cmd.CommandText = "INSERT INTO categoryTypes (Type) VALUES (@type)";
-        cmd.Parameters.Add("@type", System.Data.DbType.String);
-
-
-        string[] types = { "Event", "AllDayEvent", "Holiday", "Availability" };
-        foreach (string type in types)
+        private static void InsertDefaultCategoryTypes()
         {
-            cmd.Parameters["@type"].Value = type;
-            cmd.ExecuteNonQuery();
+            using (var cmd = new SQLiteCommand(_connection))
+            {
+                cmd.CommandText = "INSERT INTO categoryTypes (Type) VALUES (@type)";
+                cmd.Parameters.Add("@type", System.Data.DbType.String);
+
+
+                string[] types = { "Event", "AllDayEvent", "Holiday", "Availability" };
+                foreach (string type in types)
+                {
+                    cmd.Parameters["@type"].Value = type;
+                    cmd.ExecuteNonQuery();
+                }
+            }
         }
-    }
-}
 
-private static void InsertDefaultCategories()
-{
-    using (var cmd = new SQLiteCommand(_connection))
-    {
-        cmd.CommandText = "INSERT INTO categories (Description, TypeId) VALUES (@description, @typeId)";
-        cmd.Parameters.Add("@description", System.Data.DbType.String);
-        cmd.Parameters.Add("@typeId", System.Data.DbType.Int32);
-
-        var defaults = new[]
+        private static void InsertDefaultCategories()
         {
-                    ("School", 1),
-                    ("Personal", 1),
-                    ("VideoGames", 1),
-                    ("Medical", 1),
-                    ("Sleep", 1),
-                    ("Vacation", 2),
-                    ("Travel days", 2),
-                    ("Canadian Holidays", 3),
-                    ("US Holidays", 3)
-                };
+            using (var cmd = new SQLiteCommand(_connection))
+            {
+                cmd.CommandText = "INSERT INTO categories (Description, TypeId) VALUES (@description, @typeId)";
+                cmd.Parameters.Add("@description", System.Data.DbType.String);
+                cmd.Parameters.Add("@typeId", System.Data.DbType.Int32);
 
-        foreach (var (description, typeId) in defaults)
-        {
-            cmd.Parameters["@description"].Value = description;
-            cmd.Parameters["@typeId"].Value = typeId;
-            cmd.ExecuteNonQuery();
+                var defaults = new[]
+                {
+                            ("School", 1),
+                            ("Personal", 1),
+                            ("VideoGames", 1),
+                            ("Medical", 1),
+                            ("Sleep", 1),
+                            ("Vacation", 2),
+                            ("Travel days", 2),
+                            ("Canadian Holidays", 3),
+                            ("US Holidays", 3)
+                        };
+
+                foreach (var (description, typeId) in defaults)
+                {
+                    cmd.Parameters["@description"].Value = description;
+                    cmd.Parameters["@typeId"].Value = typeId;
+                    cmd.ExecuteNonQuery();
+                }
+            }
         }
-    }
-}
-// ===================================================================
-// open an existing database
-// ===================================================================
-public static void existingDatabase(string filename)
-{
+        // ===================================================================
+        // open an existing database
+        // ===================================================================
+        public static void existingDatabase(string filename)
+        {
 
 
-    CloseDatabaseAndReleaseFile();
+            CloseDatabaseAndReleaseFile();
 
-    if (!File.Exists(filename))
-        throw new FileNotFoundException($"File {filename} does not exist");
+            if (!File.Exists(filename))
+                throw new FileNotFoundException($"File {filename} does not exist");
 
-    string connectionString = $"Data Source={filename}; Foreign Keys=1";
-    _connection = new SQLiteConnection(connectionString);
-    _connection.Open();
+            string connectionString = $"Data Source={filename}; Foreign Keys=1";
+            _connection = new SQLiteConnection(connectionString);
+            _connection.Open();
 
-}
+        }
 
 
 
 
-// ===================================================================
-// close existing database, wait for garbage collector to
-// release the lock before continuing
-// ===================================================================
-static public void CloseDatabaseAndReleaseFile()
-{
-    if (_connection != null)
-    {
+        // ===================================================================
+        // close existing database, wait for garbage collector to
+        // release the lock before continuing
+        // ===================================================================
+        static public void CloseDatabaseAndReleaseFile()
+        {
+            if (_connection != null)
+            {
 
-        _connection.Close();
-        _connection.Dispose();
-        _connection = null;
+                _connection.Close();
+                _connection.Dispose();
+                _connection = null;
 
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-    }
-}
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+        }
     }
 
 }
