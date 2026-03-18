@@ -420,7 +420,13 @@ namespace Calendar
             }
         }
 
-        public void 
+        public void AddEventToDatabase(Event newEvent)
+        {
+            string connection = "_";
+
+            string InsertSQL = @"
+                INSERT INTO ";
+        }
 
     }
 }
