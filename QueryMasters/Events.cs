@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.Common;
+using System.Data.SQLite;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.IO;
 using System.Xml;
 using System.Globalization;
 using System.Data.Common;
@@ -297,7 +300,6 @@ namespace Calendar
             
   
         }
-
         // ====================================================================
         // Return list of Events
         // Note:  make new copy of list, so user cannot modify what is part of
@@ -305,40 +307,48 @@ namespace Calendar
         // ====================================================================
 
         /// <summary>
-        /// Returns a list of all events contained in this instance.
+        /// Returns a list of all events stored in the database, sorted by Id.
         /// </summary>
-        /// <remarks>Each event in the returned list is a copy of the corresponding event in the
-        /// original collection. This makes it so that changes to the returned events do not alter the state of
-        /// this instance.</remarks>
-        /// <returns>A new list containing copies of all events.</returns>
-        /// example>
+        /// <returns>A list of Event objects.</returns>
+        /// <example>
         /// <code>
         /// <![CDATA[
-        /// Events events = new Events();
-        /// events.Add(DateTime.Now, 1, 60, "Meeting");
-        /// events.Add(DateTime.Now.AddDays(1), 2, 30, "Code review");
+        /// Events events = new Events(conn, false);
+        /// List<Event> allEvents = events.List();
         /// 
-        /// // Get a copy of all events
-        /// List<Event> eventList = events.List();
-        /// 
-        /// // Display all events
-        /// foreach (Event evt in eventList)
+        /// foreach (Event evt in allEvents)
         /// {
-        ///     Console.WriteLine($"{evt.Id}: {evt.Details} on {evt.StartDateTime:MM/dd/yyyy}");
+        ///     Console.WriteLine($"Event {evt.Id}: {evt.Details} at {evt.StartDateTime}");
         /// }
         /// ]]>
         /// </code>
         /// </example>
         public List<Event> List()
         {
-            List<Event> newList = new List<Event>();
-            foreach (Event Event in _Events)
-            {
-                newList.Add(new Event(Event));
-            }
-            return newList;
-        }
+            var list = new List<Event>();
 
+            using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+            cmd.CommandText = @"
+                SELECT Id, StartDateTime, Details, DurationInMinutes, CategoryId
+                FROM events
+                ORDER BY Id";
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                int id = reader.GetInt32(0);
+                string dateTimeString = reader.GetString(1);
+                string details = reader.IsDBNull(2) ? string.Empty : reader.GetString(2);
+                double duration = reader.GetDouble(3);
+                int categoryId = reader.GetInt32(4);
+
+                DateTime startDateTime = DateTime.Parse(dateTimeString);
+
+                list.Add(new Event(id, startDateTime, categoryId, duration, details));
+            }
+
+            return list;
+        }
 
         private void _ReadXMLFile(String filepath)
         {
