@@ -1,4 +1,5 @@
-﻿using System.Data.SQLite;
+﻿using System.Data.Common;
+using System.Data.SQLite;
 using System.Globalization;
 using System.Xml;
 
@@ -27,7 +28,13 @@ namespace Calendar
         private List<Event> _Events = new List<Event>();
         private string _FileName;
         private string _DirName;
+        private DbConnection _Connection;
 
+
+        public Events(DbConnection con)
+        {
+            _Connection = con;
+        }
         // ====================================================================
         // Properties
         // ====================================================================
@@ -416,7 +423,7 @@ namespace Calendar
         }
         public void Update(int id, string startDateTime, float durationInMinutes, string details, int categoryId)
         {
-            using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+            using var cmd = new SQLiteCommand((SQLiteConnection)_Connection);
             cmd.CommandText =
             @"
                   UPDATE events
