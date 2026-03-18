@@ -334,7 +334,7 @@ namespace Calendar
             /// </code>
             /// </example>
             private void _LoadFromDatabase(DbConnection con) { }
-
+            
             /// <summary>
             /// Resets all the categories to default.
             /// </summary>
