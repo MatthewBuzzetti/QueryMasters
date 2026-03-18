@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.IO;
-using System.Xml;
+﻿using System.Data.SQLite;
 using System.Globalization;
+using System.Xml;
 
 // ============================================================================
 // (c) Sandy Bultena 2018
@@ -264,7 +259,7 @@ namespace Calendar
         {
             int i = _Events.FindIndex(x => x.Id == Id);
             if (i != -1) // this makes it so that it only delets an event if the id is found (if its not neg 1) - Matthew
-               _Events.RemoveAt(i);
+                _Events.RemoveAt(i);
 
         }
 
@@ -418,6 +413,24 @@ namespace Calendar
             {
                 throw new Exception("SaveToFileException: Reading XML " + e.Message);
             }
+        }
+        public void Update(int id, string startDateTime, float durationInMinutes, string details, int categoryId)
+        {
+            using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+            cmd.CommandText =
+            @"
+                  UPDATE events
+                  SET StartDateTime = @startDateTime, DurationInMinutes = @durationInMinutes, Details = @details, CategoryId = @categoryId
+                  WHERE Id = @id;
+  
+                ";
+
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@startDateTime", startDateTime);
+            cmd.Parameters.AddWithValue("@durationInMinutes", durationInMinutes);
+            cmd.Parameters.AddWithValue("@details", details);
+            cmd.Parameters.AddWithValue("@categoryId", categoryId);
+            cmd.ExecuteNonQuery();
         }
 
     }
