@@ -31,8 +31,7 @@ namespace Calendar
     {
         private Categories _categories;
         private Events _events;
-        private DbConnection _con = Database.dbConnection;
-
+        private DbConnection _con;
         // ====================================================================
         // Properties
         // ===================================================================
@@ -184,7 +183,7 @@ namespace Calendar
         /// Events: 15
         /// Total calendar items: 15
         /// </code>
-        public HomeCalendar(String databaseFile, String eventsXMLFile, bool newDB = false)
+        public HomeCalendar(String databaseFile, bool newDB = false)
         {
             // if database exists, and user doesn't want a new database, open existing DB
             if (!newDB && File.Exists(databaseFile))
@@ -198,13 +197,12 @@ namespace Calendar
                 Database.newDatabase(databaseFile);
                 newDB = true;
             }
-
+            _con = Database.dbConnection;
             // create the category object
             _categories = new Categories(_con, newDB);
 
             // create the _events course
             _events = new Events();
-            _events.ReadFromFile(eventsXMLFile);
         }
 
         #region OpenNewAndSave
@@ -400,7 +398,7 @@ namespace Calendar
 
             if (FilterFlag)
                 cmd.Parameters.AddWithValue("@CategoryID", CategoryID);
-
+            cmd.CommandText = sql.ToString();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
