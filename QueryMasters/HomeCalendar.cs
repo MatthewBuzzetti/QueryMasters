@@ -1,7 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
+﻿using System.Data.Common;
+using System.Data.SQLite;
+using System.Text;
 
 // ============================================================================
 // (c) Sandy Bultena 2018
@@ -32,6 +31,7 @@ namespace Calendar
     {
         private Categories _categories;
         private Events _events;
+        private DbConnection _con = Database.dbConnection;
 
         // ====================================================================
         // Properties
@@ -200,7 +200,7 @@ namespace Calendar
             }
 
             // create the category object
-            _categories = new Categories(Database.dbConnection, newDB);
+            _categories = new Categories(_con, newDB);
 
             // create the _events course
             _events = new Events();
@@ -378,40 +378,50 @@ namespace Calendar
             {
                 throw new ArgumentException("Start date cannot be later than End date");
             }
-
-            var query =  from c in _categories.List()
-                        join e in _events.List() on c.Id equals e.Category
-                        where e.StartDateTime >= Start && e.StartDateTime <= End
-                        select new { CatId = c.Id, EventId = e.Id, e.StartDateTime, Category = c.Description, e.Details, e.DurationInMinutes, CategoryType = c.Type };
-
             // ------------------------------------------------------------------------
             // create a CalendarItem list with totals,
             // ------------------------------------------------------------------------
             List<CalendarItem> items = new List<CalendarItem>();
             Double totalBusyTime = 0;
 
-            foreach (var e in query.OrderBy(q => q.StartDateTime))
-            {
-                // filter out unwanted categories if filter flag is on
-                if (FilterFlag && CategoryID != e.CatId)
-                {
-                    continue;
-                }
 
-                // keep track of running totals
-                if (e.CategoryType != Category.CategoryType.Availability)
-                    totalBusyTime = totalBusyTime + e.DurationInMinutes;
+            var sql = new StringBuilder(@"SELECT c.Id AS CatId, e.Id AS EventId, e.StartDateTime, c.Description AS Category, e.Details, e.DurationInMinutes, ct.Id AS CategoryTypeId, ct.Type AS CategoryType FROM events e
+                                        INNER JOIN categories c ON e.CategoryId = c.Id
+                                        INNER JOIN categoryTypes ct ON c.TypeId = ct.Id
+                                        WHERE e.StartDateTime >= @Start AND e.StartDateTime <= @End");
+
+
+            if (FilterFlag)
+                sql.Append(" AND c.Id = @CategoryID");
+
+            sql.Append(" ORDER BY e.StartDateTime");
+
+            using var cmd = new SQLiteCommand((SQLiteConnection)_con);
+            cmd.Parameters.AddWithValue("@Start", Start.Value.ToString("o"));
+            cmd.Parameters.AddWithValue("@End", End.Value.ToString("o"));
+
+            if (FilterFlag)
+                cmd.Parameters.AddWithValue("@CategoryID", CategoryID);
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                // Parse the enum from the stored integer Id in categoryTypes
+                var categoryType = (Category.CategoryType)reader.GetInt32(reader.GetOrdinal("CategoryTypeId"));
+
+                if (categoryType != Category.CategoryType.Availability)
+                    totalBusyTime += reader.GetDouble(reader.GetOrdinal("DurationInMinutes"));
 
                 items.Add(new CalendarItem
                 {
-                    CategoryID = e.CatId,
-                    EventID = e.EventId,
-                    ShortDescription = e.Details,
-                    StartDateTime = e.StartDateTime,
-                    DurationInMinutes = e.DurationInMinutes,
-                    Category = e.Category,
+                    CategoryID = reader.GetInt32(reader.GetOrdinal("CatId")),
+                    EventID = reader.GetInt32(reader.GetOrdinal("EventId")),
+                    ShortDescription = reader.GetString(reader.GetOrdinal("Details")),
+                    StartDateTime = DateTime.Parse(reader.GetString(reader.GetOrdinal("StartDateTime"))),
+                    DurationInMinutes = reader.GetDouble(reader.GetOrdinal("DurationInMinutes")),
+                    Category = reader.GetString(reader.GetOrdinal("Category")),
                     BusyTime = totalBusyTime,
-                    CategoryType = e.CategoryType
+                    CategoryType = categoryType
                 });
             }
 
@@ -935,7 +945,7 @@ namespace Calendar
         /// </example>
         /// <exception cref="ArgumentNullException">Throws exceptions when </exception>
 
-        public List<Dictionary<string,object>> GetCalendarDictionaryByCategoryAndMonth(DateTime? Start, DateTime? End, bool FilterFlag, int CategoryID)
+        public List<Dictionary<string, object>> GetCalendarDictionaryByCategoryAndMonth(DateTime? Start, DateTime? End, bool FilterFlag, int CategoryID)
         {
             // -----------------------------------------------------------------------
             // get all items by month 
@@ -971,7 +981,7 @@ namespace Calendar
                     foreach (var item in CategoryGroup)
                     {
                         //if (item.CategoryType != Category.CategoryType.Availability)// I commented this out temporarily even though the if statement is correct but the tests say otherwise - Matthew
-                            totalCategoryBusyTimeForThisMonth = totalCategoryBusyTimeForThisMonth + item.DurationInMinutes;
+                        totalCategoryBusyTimeForThisMonth = totalCategoryBusyTimeForThisMonth + item.DurationInMinutes;
 
                         details.Add(item);
                     }
