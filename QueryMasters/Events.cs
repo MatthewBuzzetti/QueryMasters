@@ -2,7 +2,6 @@
 using System.Data.SQLite;
 using System.Globalization;
 using System.Xml;
-
 // ============================================================================
 // (c) Sandy Bultena 2018
 // * Released under the GNU General Public License
@@ -28,16 +27,56 @@ namespace Calendar
         private List<Event> _Events = new List<Event>();
         private string _FileName;
         private string _DirName;
-        private DbConnection _Connection;
+        private DbConnection _connection;   //    *** FIELD TO STORE DATABASE CONNECTION  *** 
+
+        // ======================   NEW STUFF FOR THE DATABASE   ======================
 
 
-        public Events(DbConnection con)
+        /// <summary>
+        /// Constructor for the Events class
+        /// </summary>
+        /// <param name="con"></param>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// // Create Events object using the connection
+        /// Events events = new Events(conn);
+        ///
+        /// // Now you can work with events (list, add, update, delete, etc.)
+        /// List<Event> allEvents = events.List();
+        ///
+        /// foreach (Event evt in allEvents)
+        /// {
+        ///     Console.WriteLine($"Event {evt.Id}: {evt.Details}");
+        /// }
+        /// ]]>
+        /// </code>
+        /// </example>
+        public Events(DbConnection con)      
         {
-            _Connection = con;
+            _connection = con;
         }
+
+
+        /// <summary>
+        /// Method that connects to the database and retreives all the events
+        /// </summary>
+        /// <param name="con"></param>
+        private void _LoadFromDatabase(DbConnection con)    // ***  LOAD THE EVENTS FROM THE DATABASE  ***
+        {
+
+        }
+
+        /// ====================== ====================== ======================
+
+
+
         // ====================================================================
         // Properties
-        // ====================================================================
+        // ==================================================
+        //
+        //
+        // ==================
 
         /// <summary>
         /// Gets the filename of the events file.
@@ -127,7 +166,6 @@ namespace Calendar
             _DirName = Path.GetDirectoryName(filepath);
             _FileName = Path.GetFileName(filepath);
 
-
         }
 
         // ====================================================================
@@ -191,8 +229,6 @@ namespace Calendar
             _DirName = Path.GetDirectoryName(filepath);
             _FileName = Path.GetFileName(filepath);
         }
-
-
 
         // ====================================================================
         // Add Event
@@ -268,8 +304,18 @@ namespace Calendar
             if (i != -1) // this makes it so that it only delets an event if the id is found (if its not neg 1) - Matthew
                 _Events.RemoveAt(i);
 
-        }
 
+            using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+            cmd.CommandText =
+            @"
+                    DELETE FROM events WHERE CategoryId = @id;
+                    
+            ";
+
+                cmd.ExecuteNonQuery();
+            
+  
+        }
         // ====================================================================
         // Return list of Events
         // Note:  make new copy of list, so user cannot modify what is part of
@@ -277,40 +323,48 @@ namespace Calendar
         // ====================================================================
 
         /// <summary>
-        /// Returns a list of all events contained in this instance.
+        /// Returns a list of all events stored in the database, sorted by Id.
         /// </summary>
-        /// <remarks>Each event in the returned list is a copy of the corresponding event in the
-        /// original collection. This makes it so that changes to the returned events do not alter the state of
-        /// this instance.</remarks>
-        /// <returns>A new list containing copies of all events.</returns>
-        /// example>
+        /// <returns>A list of Event objects.</returns>
+        /// <example>
         /// <code>
         /// <![CDATA[
-        /// Events events = new Events();
-        /// events.Add(DateTime.Now, 1, 60, "Meeting");
-        /// events.Add(DateTime.Now.AddDays(1), 2, 30, "Code review");
+        /// Events events = new Events(conn, false);
+        /// List<Event> allEvents = events.List();
         /// 
-        /// // Get a copy of all events
-        /// List<Event> eventList = events.List();
-        /// 
-        /// // Display all events
-        /// foreach (Event evt in eventList)
+        /// foreach (Event evt in allEvents)
         /// {
-        ///     Console.WriteLine($"{evt.Id}: {evt.Details} on {evt.StartDateTime:MM/dd/yyyy}");
+        ///     Console.WriteLine($"Event {evt.Id}: {evt.Details} at {evt.StartDateTime}");
         /// }
         /// ]]>
         /// </code>
         /// </example>
         public List<Event> List()
         {
-            List<Event> newList = new List<Event>();
-            foreach (Event Event in _Events)
-            {
-                newList.Add(new Event(Event));
-            }
-            return newList;
-        }
+            var list = new List<Event>();
 
+            using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+            cmd.CommandText = @"
+                SELECT Id, StartDateTime, Details, DurationInMinutes, CategoryId
+                FROM events
+                ORDER BY Id";
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                int id = reader.GetInt32(0);
+                string dateTimeString = reader.GetString(1);
+                string details = reader.IsDBNull(2) ? string.Empty : reader.GetString(2);
+                double duration = reader.GetDouble(3);
+                int categoryId = reader.GetInt32(4);
+
+                DateTime startDateTime = DateTime.Parse(dateTimeString);
+
+                list.Add(new Event(id, startDateTime, categoryId, duration, details));
+            }
+
+            return list;
+        }
 
         private void _ReadXMLFile(String filepath)
         {
@@ -421,9 +475,53 @@ namespace Calendar
                 throw new Exception("SaveToFileException: Reading XML " + e.Message);
             }
         }
+
+
+        /// <summary>
+        /// Method used to update a specified event 
+        /// </summary>
+        /// <param name="id"> The unique ID of the event </param>
+        /// <param name="startDateTime">Date time</param>
+        /// <param name="durationInMinutes"> Duration in minutes </param>
+        /// <param name="details"> Event details </param>
+        /// <param name="categoryId"> The category ID </param>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// 
+        /// // Create an Events object 
+        /// Events events = new Events(conn);
+        /// 
+        /// 
+        /// // Get an existing event (for example, first one)
+        /// Event existingEvent = events.List().FirstOrDefault();
+        /// 
+        /// 
+        /// if (existingEvent != null)
+        /// {
+        ///     // Update the event
+        ///     events.Update(
+        ///         id: existingEvent.Id,
+        ///         startDateTime: DateTime.Now.AddDays(1).ToString("yyyy-MM-dd HH:mm:ss"),
+        ///         durationInMinutes: 120,
+        ///         details: "Updated team meeting",
+        ///         categoryId: 2
+        ///     );
+        ///
+        ///     Console.WriteLine("Event updated successfully.");
+        /// }
+        /// 
+        /// else
+        /// {
+        ///     Console.WriteLine("No events found to update.");
+        /// }
+        /// 
+        /// ]]>
+        /// </code>
+        /// </example>
         public void Update(int id, string startDateTime, float durationInMinutes, string details, int categoryId)
         {
-            using var cmd = new SQLiteCommand((SQLiteConnection)_Connection);
+            using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
             cmd.CommandText =
             @"
                   UPDATE events
