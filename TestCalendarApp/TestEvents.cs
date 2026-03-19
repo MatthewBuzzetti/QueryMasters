@@ -22,7 +22,7 @@ namespace CalendarCodeTests
         public void EventsObject_New()
         {
             // Arrange
-            string dir = TestConstants.GetSolutionDir();
+            String dir = TestConstants.GetSolutionDir();
             string databaseFile = $"{dir}\\newdb.db" ;
             Database.newDatabase(databaseFile);
             SQLiteConnection connection = Database.dbConnection;
@@ -73,10 +73,12 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
+            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
 
             // Act
+            Events Events = new Events(connection);
             List<Event> list = Events.List();
 
             // Assert
@@ -91,11 +93,12 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
-            List<Event> list = Events.List();
-
+            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
             // Act
+            Events Events = new Events(connection);
+            List<Event> list = Events.List();
             list[0].DurationInMinutes = list[0].DurationInMinutes + 21.03; 
 
             // Assert
