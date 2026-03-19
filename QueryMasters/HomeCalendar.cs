@@ -184,7 +184,7 @@ namespace Calendar
         /// Events: 15
         /// Total calendar items: 15
         /// </code>
-        public HomeCalendar(String databaseFile, String eventsXMLFile, bool newDB = false)
+        public HomeCalendar(String databaseFile, bool newDB = false)
         {
             // if database exists, and user doesn't want a new database, open existing DB
             if (!newDB && File.Exists(databaseFile))
@@ -204,7 +204,6 @@ namespace Calendar
 
             // create the _events course
             _events = new Events();
-            _events.ReadFromFile(eventsXMLFile);
         }
 
         #region OpenNewAndSave
