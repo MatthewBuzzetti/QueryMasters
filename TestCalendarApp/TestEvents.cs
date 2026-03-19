@@ -186,10 +186,30 @@ namespace CalendarCodeTests
             }
         }
 
+        // ========================================================================
+
+        [Fact]
+
+        public void EventsMethod_Delete_DeletedEventIsNotInList()
+        {
+            // Arrange
+            String dir = TestConstants.GetSolutionDir();
+            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
+            Events Events = new Events(connection);
+            
+            int IdToDelete = 3;
+            // Act
+            Events.Delete(IdToDelete);
+            List<Event> EventsList = Events.List();
+            // Assert
+            Assert.False(EventsList.Exists(e => e.Id == IdToDelete), "correct Event item deleted");
+        }
 
         // ========================================================================
 
-        
+       
     }
 }
 
