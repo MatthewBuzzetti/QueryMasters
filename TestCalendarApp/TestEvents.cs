@@ -61,7 +61,7 @@ namespace CalendarCodeTests
                 Assert.Equal(firstEventInFile.Id, firstEvent.Id);
                 Assert.Equal(firstEventInFile.DurationInMinutes, firstEvent.DurationInMinutes);
                 Assert.Equal(firstEventInFile.Details, firstEvent.Details);
-                Assert.Equal(firstEventInFile.CategoryId, firstEvent.CategoryId);
+                Assert.Equal(firstEventInFile.Category, firstEvent.Category);
             }
 
         }
@@ -113,12 +113,15 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
+            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
+            
             int category = 57;
             double DurationInMinutes = 98.1;
 
             // Act
+            Events Events = new Events(connection);
             Events.Add(DateTime.Now,category,DurationInMinutes,"new Event");
             List<Event> EventsList = Events.List();
             int sizeOfList = Events.List().Count;
@@ -137,11 +140,13 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
+            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
             int IdToDelete = 3;
 
             // Act
+            Events Events = new Events(connection);
             Events.Delete(IdToDelete);
             List<Event> EventsList = Events.List();
             int sizeOfList = EventsList.Count;
@@ -159,8 +164,11 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
+            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
+            Events Events = new Events(connection);
+            
             int IdToDelete = 1006;
             int sizeOfList = Events.List().Count;
 
@@ -181,97 +189,7 @@ namespace CalendarCodeTests
 
         // ========================================================================
 
-        [Fact]
-        public void EventMethod_WriteToFile()
-        {
-            // Arrange
-            String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
-            string fileName = TestConstants.EventOutputTestFile;
-            String outputFile = dir + "\\" + fileName;
-            File.Delete(outputFile);
-
-            // Act
-            Events.SaveToFile(outputFile);
-
-            // Assert
-            Assert.True(File.Exists(outputFile), "output file created");
-            Assert.True(TestConstants.FileEquals(dir + "\\" + testInputFile, outputFile), "Input /output files are the same");
-            String fileDir = Path.GetFullPath(Path.Combine(Events.DirName, ".\\"));
-            Assert.Equal(dir, fileDir);
-            Assert.Equal(fileName, Events.FileName);
-
-            // Cleanup
-            if (TestConstants.FileEquals(dir + "\\" + testInputFile, outputFile))
-            {
-                File.Delete(outputFile);
-            }
-
-        }
-
-        // ========================================================================
-
-        [Fact]
-        public void EventMethod_WriteToFile_VerifyNewEventWrittenCorrectly()
-        {
-            // Arrange
-            String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
-            string fileName = TestConstants.EventOutputTestFile;
-            String outputFile = dir + "\\" + fileName;
-            File.Delete(outputFile);
-
-            // Act
-            Events.Add(DateTime.Now, 14, 35.27, "McDonalds");
-            List<Event> listBeforeSaving = Events.List();
-            Events.SaveToFile(outputFile);
-            Events.ReadFromFile(outputFile);
-            List<Event> listAfterSaving = Events.List();
-
-            Event beforeSaving = listBeforeSaving[listBeforeSaving.Count - 1];
-            Event afterSaving = listAfterSaving.Find(e => e.Id == beforeSaving.Id);
-
-            // Assert
-            Assert.Equal(beforeSaving.Id, afterSaving.Id);
-            Assert.Equal(beforeSaving.Category, afterSaving.Category);
-            Assert.Equal(beforeSaving.Details, afterSaving.Details);
-            Assert.Equal(beforeSaving.DurationInMinutes, afterSaving.DurationInMinutes);
-
-        }
-
-        // ========================================================================
-
-        [Fact]
-        public void EventMethod_WriteToFile_WriteToLastFileWrittenToByDefault()
-        {
-            // Arrange
-            String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
-            string fileName = TestConstants.EventOutputTestFile;
-            String outputFile = dir + "\\" + fileName;
-            File.Delete(outputFile);
-            Events.SaveToFile(outputFile); // output file is now last file that was written to.
-            File.Delete(outputFile);  // Delete the file
-
-            // Act
-            Events.SaveToFile(); // should write to same file as before
-
-            // Assert
-            Assert.True(File.Exists(outputFile), "output file created");
-            String fileDir = Path.GetFullPath(Path.Combine(Events.DirName, ".\\"));
-            Assert.Equal(dir, fileDir);
-            Assert.Equal(fileName, Events.FileName);
-
-            // Cleanup
-            if (TestConstants.FileEquals(dir + "\\" + testInputFile, outputFile))
-            {
-                File.Delete(outputFile);
-            }
-
-        }
+        
     }
 }
 
