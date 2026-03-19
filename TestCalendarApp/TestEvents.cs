@@ -277,6 +277,12 @@ namespace CalendarCodeTests
             }
 
         }
+
+        [Fact]
+        public void CategoriesMethod_CheckNewEvent()
+        {
+            //
+        }
     }
 }
 

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.IO;
 using System.Xml;
 using System.Globalization;
+using System.Data.SQLite;
 
 // ============================================================================
 // (c) Sandy Bultena 2018
@@ -422,17 +423,26 @@ namespace Calendar
 
         public void AddEventToDatabase(Event newEvent)
         {
-            string connection = "_";
+            //string connection = "_";
 
-            string InsertSQL = @"
+            var connection = new SQLiteConnection("Data Source=calendar.db;Version=3;");
+
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @" 
                 INSERT INTO Events,
                 (Id, StartDateTime, CategoryId, DurationInMinuites, Details)
                 Values
                 (@Id, @StartDateTime, @CategoryId, @DurationInMinuites, @Details)";
 
+
             try
             {
+                using (SQLiteConnection connection = new SQLiteConnection(connectionString)) {
+                    {
 
+                    }
             }
             catch
             {
