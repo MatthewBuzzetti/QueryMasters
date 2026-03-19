@@ -436,20 +436,16 @@ namespace Calendar
                 Values
                 (@Id, @StartDateTime, @CategoryId, @DurationInMinuites, @Details)";
 
+            command.Parameters.AddWithValue("@Id", newEvent.Id);
+            command.Parameters.AddWithValue("@StartDateTime", newEvent.StartDateTime.ToString("yyyy-MM-dd HH:mm:ss"));
+            command.Parameters.AddWithValue("@CategoryId", newEvent.Category);
+            command.Parameters.AddWithValue("@OurationInMinuites", newEvent.DurationInMinutes);
+            command.Parameters.AddWithValue("@Details", newEvent.Details ?? "");
 
-            try
-            {
-                using (SQLiteConnection connection = new SQLiteConnection(connectionString)) {
-                    {
+            command.ExecuteNonQuery();
 
-                    }
-            }
-            catch
-            {
-
-            }
+            connection.Close();
         }
-
     }
 }
 
