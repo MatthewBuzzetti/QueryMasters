@@ -356,42 +356,35 @@ namespace Calendar
             public void SetCategoriesToDefaults()
             {
                 // Delete all current categories
-                using var deleteCmd = new SQLiteCommand((SQLiteConnection)_connection);
-                deleteCmd.CommandText = "DELETE FROM categories";
-                deleteCmd.ExecuteNonQuery();
+                using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+                cmd.CommandText = @"DELETE FROM categories";
+                cmd.ExecuteNonQuery();
 
-                // Reset auto-increment
-                using var seqCmd = new SQLiteCommand((SQLiteConnection)_connection);
-                seqCmd.CommandText = "DELETE FROM sqlite_sequence WHERE name='categories'";
-                seqCmd.ExecuteNonQuery();
+                cmd.CommandText = @"DELETE FROM categoryTypes";
+                cmd.ExecuteNonQuery();
 
-                // Insert default categories directly
-                using var insertCmd = new SQLiteCommand((SQLiteConnection)_connection);
-                insertCmd.CommandText = "INSERT INTO categories (Description, TypeId) VALUES (@description, @typeId)";
-                insertCmd.Parameters.Add("@description", System.Data.DbType.String);
-                insertCmd.Parameters.Add("@typeId", System.Data.DbType.Int32);
-
-                // Same defaults as Database.InsertDefaultCategories()
-                var defaults = new[]
+                // Set up category types
+                foreach (Category.CategoryType type in Enum.GetValues<Category.CategoryType>())
                 {
-                    ("School", 1),
-                    ("Personal", 1),
-                    ("VideoGames", 1),
-                    ("Medical", 1),
-                    ("Sleep", 1),
-                    ("Vacation", 2),
-                    ("Travel days", 2),
-                    ("Canadian Holidays", 3),
-                    ("US Holidays", 3)
-                };
-
-                foreach (var (description, typeId) in defaults)
-                {
-                    insertCmd.Parameters["@description"].Value = description;
-                    insertCmd.Parameters["@typeId"].Value = typeId;
-                    insertCmd.ExecuteNonQuery();
+                    cmd.CommandText = @"INSERT INTO categoryTypes(Id, Description) VALUES(@id, @description);";
+                    cmd.Parameters.Clear();
+                    cmd.Parameters.AddWithValue("@id", (int)type);
+                    cmd.Parameters.AddWithValue("@description", type.ToString());
+                    cmd.ExecuteNonQuery();
                 }
 
-            }
+                // Add Defaults
+              
+                Add("School", Category.CategoryType.Event);
+                Add("Personal", Category.CategoryType.Event);
+                Add("VideoGames", Category.CategoryType.Event);
+                Add("Medical", Category.CategoryType.Event);
+                Add("Sleep", Category.CategoryType.Event);
+                Add("Vacation", Category.CategoryType.Event);
+                Add("Travel days", Category.CategoryType.AllDayEvent);
+                Add("Canadian Holidays", Category.CategoryType.AllDayEvent);
+                Add("US Holidays", Category.CategoryType.Holiday);
+
+             }
         }
     }
