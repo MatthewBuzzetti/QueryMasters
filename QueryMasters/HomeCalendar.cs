@@ -285,10 +285,10 @@ namespace Calendar
         /// <param name="FilterFlag"> >if FilterFlag is true then <paramref name="CategoryID"/> is applied when using month to filter events. If False <paramref name="CategoryID"/> is ignored</param>
         /// <param name="CategoryID">The ID that is applied to the category, otherwise used to filter calendar events based on the category and <paramref name="FilterFlag"/>. If <paramref name="FilterFlag"/> is set to false, then <paramref name="CategoryID"/> is not used in filtering </param>
         /// <returns>A list of CalendarItem objects sorted chronologically by <paramref name="Start"/> time. Each item includes a BusyTime property representing the cumulative duration of all items up to and including that item.</returns>
-        /// <exception cref="Exception">Thrown if the calendar file cannot be read or is corrupted.</exception>
+        /// <exception cref="Exception">Thrown if the start date is after the end date.</exception>
         /// 
         /// 
-        /// The calendar file contains the following data table :
+        /// The events contains the following data :
         /// 
         /// <code>
         /// Cat_ID  Event_ID  StartDateTime           Details                    DurationInMinutes  Category
@@ -308,7 +308,6 @@ namespace Calendar
         /// <code>
         /// <![CDATA[
         /// HomeCalendar calendar = new HomeCalendar();
-        /// calendar.ReadFromFile(filename);
         /// 
         /// // Get all items - no date filter, no category filter
         /// List<CalendarItem> calendarItems = calendar.GetCalendarItems(null, null, false, 0);
@@ -343,7 +342,6 @@ namespace Calendar
         /// <code>
         /// <![CDATA[
         /// HomeCalendar calendar = new HomeCalendar();
-        /// calendar.ReadFromFile(filename);
         /// 
         /// // Get only items from category 2 (Work)
         /// List<CalendarItem> workItems = calendar.GetCalendarItems(null, null, true, 2);
