@@ -3,6 +3,8 @@ using Xunit;
 using System.IO;
 using System.Collections.Generic;
 using Calendar;
+using System.Data.SqlTypes;
+using System.Data.SQLite;
 
 namespace CalendarCodeTests
 {
@@ -20,57 +22,47 @@ namespace CalendarCodeTests
         public void EventsObject_New()
         {
             // Arrange
-
+            string dir = TestConstants.GetSolutionDir();
+            string databaseFile = $"{dir}\\newdb.db" ;
+            Database.newDatabase(databaseFile);
+            SQLiteConnection connection = Database.dbConnection;
             // Act
-            Events Events = new Events();
+            Events Events = new Events(connection);
 
             // Assert 
             Assert.IsType<Events>(Events);
 
-            Assert.True(typeof(Events).GetProperty("FileName").CanWrite == false);
-            Assert.True(typeof(Events).GetProperty("DirName").CanWrite == false);
-
         }
+
 
 
         // ========================================================================
 
         [Fact]
-        public void EventsMethod_ReadFromFile_NotExist_ThrowsException()
+        public void EventsMethod_ReadFromDatabase_ValidateCorrectDataWasRead()
         {
             // Arrange
-            String badFile = "abc.txt";
-            Events Events = new Events();
-
-            // Act and Assert
-            Assert.Throws<System.IO.FileNotFoundException>(() => Events.ReadFromFile(badFile));
-
-        }
-
-        // ========================================================================
-
-        [Fact]
-        public void EventsMethod_ReadFromFile_ValidateCorrectDataWasRead()
-        {
-            // Arrange
-            String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
+            String folder = TestConstants.GetSolutionDir();
+            String existingDB = $"{folder}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
 
             // Act
-            Events.ReadFromFile(dir + "\\" + testInputFile);
+            Events Events = new Events(connection);
             List<Event> list = Events.List();
-            Event firstEvent = list[0];
 
             // Assert
             Assert.Equal(numberOfEventsInFile, list.Count);
-            Assert.Equal(firstEventInFile.Id, firstEvent.Id);
-            Assert.Equal(firstEventInFile.DurationInMinutes, firstEvent.DurationInMinutes);
-            Assert.Equal(firstEventInFile.Details, firstEvent.Details);
-            Assert.Equal(firstEventInFile.Category, firstEvent.Category);
 
-            String fileDir = Path.GetFullPath(Path.Combine(Events.DirName, ".\\"));
-            Assert.Equal(dir, fileDir);
-            Assert.Equal(testInputFile, Events.FileName);
+            // Verify first event if there are any events
+            if (list.Count > 0)
+            {
+                Event firstEvent = list[0];
+                Assert.Equal(firstEventInFile.Id, firstEvent.Id);
+                Assert.Equal(firstEventInFile.DurationInMinutes, firstEvent.DurationInMinutes);
+                Assert.Equal(firstEventInFile.Details, firstEvent.Details);
+                Assert.Equal(firstEventInFile.CategoryId, firstEvent.CategoryId);
+            }
 
         }
 
