@@ -32,11 +32,36 @@ namespace Calendar
         // ======================   NEW STUFF FOR THE DATABASE   ======================
 
 
-        public Events(DbConnection con)     //    *** CONSTRUCTOR FOR EVENTS, WHICH REQUIRES A DATABASE CONNECTION TO ADD, REMOVE AND RETREIVE  ***    
+        /// <summary>
+        /// Constructor for the Events class
+        /// </summary>
+        /// <param name="con"></param>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// // Create Events object using the connection
+        /// Events events = new Events(conn);
+        ///
+        /// // Now you can work with events (list, add, update, delete, etc.)
+        /// List<Event> allEvents = events.List();
+        ///
+        /// foreach (Event evt in allEvents)
+        /// {
+        ///     Console.WriteLine($"Event {evt.Id}: {evt.Details}");
+        /// }
+        /// ]]>
+        /// </code>
+        /// </example>
+        public Events(DbConnection con)      
         {
             _connection = con;
         }
 
+
+        /// <summary>
+        /// Method that connects to the database and retreives all the events
+        /// </summary>
+        /// <param name="con"></param>
         private void _LoadFromDatabase(DbConnection con)    // ***  LOAD THE EVENTS FROM THE DATABASE  ***
         {
 
@@ -450,6 +475,50 @@ namespace Calendar
                 throw new Exception("SaveToFileException: Reading XML " + e.Message);
             }
         }
+
+
+        /// <summary>
+        /// Method used to update a specified event 
+        /// </summary>
+        /// <param name="id"> The unique ID of the event </param>
+        /// <param name="startDateTime">Date time</param>
+        /// <param name="durationInMinutes"> Duration in minutes </param>
+        /// <param name="details"> Event details </param>
+        /// <param name="categoryId"> The category ID </param>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// 
+        /// // Create an Events object 
+        /// Events events = new Events(conn);
+        /// 
+        /// 
+        /// // Get an existing event (for example, first one)
+        /// Event existingEvent = events.List().FirstOrDefault();
+        /// 
+        /// 
+        /// if (existingEvent != null)
+        /// {
+        ///     // Update the event
+        ///     events.Update(
+        ///         id: existingEvent.Id,
+        ///         startDateTime: DateTime.Now.AddDays(1).ToString("yyyy-MM-dd HH:mm:ss"),
+        ///         durationInMinutes: 120,
+        ///         details: "Updated team meeting",
+        ///         categoryId: 2
+        ///     );
+        ///
+        ///     Console.WriteLine("Event updated successfully.");
+        /// }
+        /// 
+        /// else
+        /// {
+        ///     Console.WriteLine("No events found to update.");
+        /// }
+        /// 
+        /// ]]>
+        /// </code>
+        /// </example>
         public void Update(int id, string startDateTime, float durationInMinutes, string details, int categoryId)
         {
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
