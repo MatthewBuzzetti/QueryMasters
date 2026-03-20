@@ -335,7 +335,35 @@ namespace CalendarCodeTests
         [Fact]
         public void EventsMethod_UpdateProperties_AllFieldsUpdated()
         {
+            // Arrange
+            String dir = TestConstants.GetSolutionDir();
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
+            SQLiteConnection connection = Database.dbConnection;
+            Events events = new Events(connection);
 
+            // Get an existing event to update
+            int idToUpdate = events.List()[0].Id;
+
+            // New values for all fields
+            DateTime newStartDateTime = new DateTime(2025, 12, 25, 14, 30, 0);
+            string newDetails = "Updated Event Details";
+            double newDuration = 125.5;
+            int newCategoryId = 5;
+
+            // Act
+            events.UpdateProperties(idToUpdate, newStartDateTime, newDetails, newDuration, newCategoryId);
+
+            // Assert - Retrieve the updated event
+            Event updatedEvent = events.List().Find(e => e.Id == idToUpdate);
+
+            Assert.NotNull(updatedEvent);
+            Assert.Equal(newStartDateTime, updatedEvent.StartDateTime);
+            Assert.Equal(newDetails, updatedEvent.Details);
+            Assert.Equal(newDuration, updatedEvent.DurationInMinutes);
+            Assert.Equal(newCategoryId, updatedEvent.CategoryId);
         }
 
         // ========================================================================
