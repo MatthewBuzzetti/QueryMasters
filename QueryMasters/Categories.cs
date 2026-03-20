@@ -327,6 +327,8 @@ namespace Calendar
             /// Categories categories = new Categories(conn, true);
             /// List<Category> originalList = categories.List();
             /// 
+            /// SetCategoryTypesToDefaults();
+            /// 
             /// categories.Add("Another one ", Category.CategoryType.Event);
             /// 
             /// categories.SetCategoriesToDefaults();
@@ -339,31 +341,31 @@ namespace Calendar
             /// Also resets categoryTypes to ensure consistency.
             /// </summary>
             public void SetCategoriesToDefaults()
-            {
-                using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+                {
+                    using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
 
-                // Clear existing categories
-                cmd.CommandText = "DELETE FROM categories";
-                cmd.ExecuteNonQuery();
+                    // Clear existing categories
+                    cmd.CommandText = "DELETE FROM categories";
+                    cmd.ExecuteNonQuery();
 
-                // Reset auto-increment counter
-                cmd.CommandText = "DELETE FROM sqlite_sequence WHERE name='categories'";
-                cmd.ExecuteNonQuery();
+                    // Reset auto-increment counter
+                    cmd.CommandText = "DELETE FROM sqlite_sequence WHERE name='categories'";
+                    cmd.ExecuteNonQuery();
 
-                // Reset category types first
-                SetCategoryTypesToDefaults();
+                    // Reset category types first
+                    SetCategoryTypesToDefaults();
 
-                // Add default categories
-                Add("School", Category.CategoryType.Event);
-                Add("Personal", Category.CategoryType.Event);
-                Add("VideoGames", Category.CategoryType.Event);
-                Add("Medical", Category.CategoryType.Event);
-                Add("Sleep", Category.CategoryType.Event);
-                Add("Vacation", Category.CategoryType.Event);
-                Add("Travel days", Category.CategoryType.AllDayEvent);
-                Add("Canadian Holidays", Category.CategoryType.Holiday);
-                Add("US Holidays", Category.CategoryType.Holiday);
-            }
+                    // Add default categories
+                    Add("School", Category.CategoryType.Event);
+                    Add("Personal", Category.CategoryType.Event);
+                    Add("VideoGames", Category.CategoryType.Event);
+                    Add("Medical", Category.CategoryType.Event);
+                    Add("Sleep", Category.CategoryType.Event);
+                    Add("Vacation", Category.CategoryType.Event);
+                    Add("Travel days", Category.CategoryType.AllDayEvent);
+                    Add("Canadian Holidays", Category.CategoryType.Holiday);
+                    Add("US Holidays", Category.CategoryType.Holiday);
+                }
 
 
             /// <summary>
@@ -371,22 +373,22 @@ namespace Calendar
             /// </summary>
             private void SetCategoryTypesToDefaults()
             {
-                    using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+                using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
 
-                    // Clear existing category types
-                    cmd.CommandText = "DELETE FROM categoryTypes";
+                // Clear existing category types
+                cmd.CommandText = "DELETE FROM categoryTypes";
+                cmd.ExecuteNonQuery();
+
+                // Insert all category types from enum
+                foreach (Category.CategoryType type in Enum.GetValues<Category.CategoryType>())
+                {
+                    cmd.CommandText = "INSERT INTO categoryTypes (Id, Type) VALUES (@id, @type)";
+                    cmd.Parameters.Clear();
+                    cmd.Parameters.AddWithValue("@id", (int)type);
+                    cmd.Parameters.AddWithValue("@type", type.ToString());
                     cmd.ExecuteNonQuery();
-
-                    // Insert all category types from enum
-                    foreach (Category.CategoryType type in Enum.GetValues<Category.CategoryType>())
-                    {
-                        cmd.CommandText = "INSERT INTO categoryTypes (Id, Type) VALUES (@id, @type)";
-                        cmd.Parameters.Clear();
-                        cmd.Parameters.AddWithValue("@id", (int)type);
-                        cmd.Parameters.AddWithValue("@type", type.ToString());
-                        cmd.ExecuteNonQuery();
-                    }
+                }
             }
 
-    }
+        }
 }
