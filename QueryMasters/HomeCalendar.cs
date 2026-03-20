@@ -1,6 +1,4 @@
 ﻿using System.Data.Common;
-using System.Data.SQLite;
-using System.Text;
 
 // ============================================================================
 // (c) Sandy Bultena 2018
@@ -379,12 +377,27 @@ namespace Calendar
             }
 
             var query = from c in _categories.List()
-                join e in _events.List() on c.Id equals e.Category
-                where e.StartDateTime >= Start && e.StartDateTime <= End
-                select new { CatId = c.Id, EventId = e.Id, e.StartDateTime, Category = c.Description, e.Details, e.DurationInMinutes, CategoryType = c.Type };
+                        join e in _events.List() on c.Id equals e.Category
+                        where e.StartDateTime >= Start && e.StartDateTime <= End
+                        select new { CatId = c.Id, EventId = e.Id, e.StartDateTime, Category = c.Description, e.Details, e.DurationInMinutes, CategoryType = c.Type };
 
             List<CalendarItem> items = new List<CalendarItem>();
             Double totalBusyTime = 0;
+
+            foreach (var e in query.OrderBy(q => q.StartDateTime))
+            { 
+                items.Add(new CalendarItem
+                {
+                    CategoryID = e.CatId,
+                    EventID = e.EventId,
+                    ShortDescription = e.Details,
+                    StartDateTime = e.StartDateTime,
+                    DurationInMinutes = e.DurationInMinutes,
+                    Category = e.Category,
+                    BusyTime = totalBusyTime,
+                    CategoryType = e.CategoryType
+                });
+            }
 
 
             return items;
