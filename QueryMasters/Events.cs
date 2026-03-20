@@ -41,19 +41,9 @@ namespace Calendar
             _connection = con;
         }
 
-        private void _LoadFromDatabase(DbConnection con)    // ***  LOAD THE EVENTS FROM THE DATABASE  ***
-        {
-
-        }
-
         // ====================================================================
         // Add Event
         // ====================================================================
-
-        private void Add(Event exp)
-        {
-            _Events.Add(exp);
-        }
 
         /// <summary>
         /// Adds a new event to the collection with the specified date, category, duration, and details.
@@ -78,16 +68,14 @@ namespace Calendar
         /// </example>
         public void Add(DateTime date, int category, Double duration, String details)
         {
-            int new_id = 1;
-
-            // if we already have Events, set ID to max
-            if (_Events.Count > 0)
-            {
-                new_id = (from e in _Events select e.Id).Max();
-                new_id++;
-            }
-
-            _Events.Add(new Event(new_id, date, category, duration, details));
+            using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+            cmd.CommandText = @"INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) 
+                        VALUES (@StartDateTime, @CategoryId, @DurationInMinutes, @Details)";
+            cmd.Parameters.AddWithValue("@StartDateTime", date.ToString("yyyy-MM-dd HH:mm:ss"));
+            cmd.Parameters.AddWithValue("@CategoryId", category);
+            cmd.Parameters.AddWithValue("@DurationInMinutes", duration);
+            cmd.Parameters.AddWithValue("@Details", details);
+            cmd.ExecuteNonQuery();
 
         }
 
