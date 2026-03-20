@@ -74,8 +74,6 @@ namespace Calendar
                 cmd.ExecuteNonQuery();
             }
         }
-    
-
 
         private static void InsertDefaultCategoryTypes()
         {
