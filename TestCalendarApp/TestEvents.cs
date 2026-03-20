@@ -114,9 +114,7 @@ namespace CalendarCodeTests
             // Arrange
             String dir = TestConstants.GetSolutionDir();
             String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{dir}\\messy.db";
-            System.IO.File.Copy(existingDB, messyDB, true);
-            Database.existingDatabase(messyDB);
+            Database.existingDatabase(existingDB);
             SQLiteConnection connection = Database.dbConnection;
             
             int category = 57;
@@ -143,9 +141,7 @@ namespace CalendarCodeTests
             // Arrange
             String dir = TestConstants.GetSolutionDir();
             String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{dir}\\messy.db";
-            System.IO.File.Copy(existingDB, messyDB, true);
-            Database.existingDatabase(messyDB);
+            Database.existingDatabase(existingDB);
             SQLiteConnection connection = Database.dbConnection;
             int IdToDelete = 3;
 
