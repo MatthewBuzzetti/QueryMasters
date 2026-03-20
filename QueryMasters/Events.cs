@@ -32,19 +32,9 @@ namespace Calendar
             _connection = con;
         }
 
-        private void _LoadFromDatabase(DbConnection con)    // ***  LOAD THE EVENTS FROM THE DATABASE  ***
-        {
-
-        }
-
         // ====================================================================
         // Add Event
         // ====================================================================
-
-        private void Add(Event exp)
-        {
-            _Events.Add(exp);
-        }
 
         /// <summary>
         /// Adds a new event to the collection with the specified date, category, duration, and details.
@@ -72,6 +62,11 @@ namespace Calendar
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
             cmd.CommandText = @"INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) 
                         VALUES (@StartDateTime, @CategoryId, @DurationInMinutes, @Details)";
+            cmd.Parameters.AddWithValue("@StartDateTime", date.ToString("yyyy-MM-dd HH:mm:ss"));
+            cmd.Parameters.AddWithValue("@CategoryId", category);
+            cmd.Parameters.AddWithValue("@DurationInMinutes", duration);
+            cmd.Parameters.AddWithValue("@Details", details);
+            cmd.ExecuteNonQuery();
 
         }
 
@@ -103,18 +98,13 @@ namespace Calendar
             int i = _Events.FindIndex(x => x.Id == Id);
             if (i != -1) // this makes it so that it only delets an event if the id is found (if its not neg 1) - Matthew
                 _Events.RemoveAt(i);
-
-
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
             cmd.CommandText =
             @"
                     DELETE FROM events WHERE CategoryId = @id;
                     
             ";
-
             cmd.ExecuteNonQuery();
-
-
         }
         // ====================================================================
         // Return list of Events
