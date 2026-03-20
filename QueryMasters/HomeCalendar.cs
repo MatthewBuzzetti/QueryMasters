@@ -385,7 +385,13 @@ namespace Calendar
             Double totalBusyTime = 0;
 
             foreach (var e in query.OrderBy(q => q.StartDateTime))
-            { 
+            {
+                if (FilterFlag && CategoryID != e.CatId)
+                    continue;
+
+                if (e.CategoryType != Category.CategoryType.Availability)
+                    totalBusyTime = totalBusyTime + e.DurationInMinutes;
+
                 items.Add(new CalendarItem
                 {
                     CategoryID = e.CatId,
