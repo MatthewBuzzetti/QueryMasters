@@ -30,7 +30,6 @@ namespace Calendar
     /// </remarks>
     public class Events
     {
-        private List<Event> _Events = new List<Event>();
         private DbConnection _connection;   //    *** FIELD TO STORE DATABASE CONNECTION  *** 
 
         // ======================   NEW STUFF FOR THE DATABASE   ======================
@@ -104,16 +103,9 @@ namespace Calendar
         /// </example>
         public void Delete(int Id)
         {
-            int i = _Events.FindIndex(x => x.Id == Id);
-            if (i != -1) // this makes it so that it only delets an event if the id is found (if its not neg 1) - Matthew
-                _Events.RemoveAt(i);
-
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
-
             cmd.CommandText = "DELETE FROM events WHERE Id = @id;";
-
             cmd.Parameters.AddWithValue("@id", Id);
-
             cmd.ExecuteNonQuery();
 
         }
@@ -206,9 +198,7 @@ namespace Calendar
             command.Parameters.AddWithValue("@CategoryId", newEvent.Category);
             command.Parameters.AddWithValue("@OurationInMinuites", newEvent.DurationInMinutes);
             command.Parameters.AddWithValue("@Details", newEvent.Details ?? "");
-
             command.ExecuteNonQuery();
-
             connection.Close();
         }
     }
