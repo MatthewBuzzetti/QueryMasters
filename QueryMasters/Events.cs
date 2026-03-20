@@ -120,16 +120,13 @@ namespace Calendar
             if (i != -1) // this makes it so that it only delets an event if the id is found (if its not neg 1) - Matthew
                 _Events.RemoveAt(i);
 
-
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
-            cmd.CommandText =
-            @"
-                    DELETE FROM events WHERE CategoryId = @id;
-                    
-            ";
+
+            cmd.CommandText = "DELETE FROM events WHERE Id = @id;";
+
+            cmd.Parameters.AddWithValue("@id", Id);
 
             cmd.ExecuteNonQuery();
-
 
         }
         // ====================================================================
