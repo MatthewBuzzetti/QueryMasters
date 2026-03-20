@@ -23,7 +23,7 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            string databaseFile = $"{dir}\\newdb.db" ;
+            string databaseFile = $"{dir}\\newdb.db";
             Database.newDatabase(databaseFile);
             SQLiteConnection connection = Database.dbConnection;
             // Act
@@ -99,11 +99,28 @@ namespace CalendarCodeTests
             // Act
             Events Events = new Events(connection);
             List<Event> list = Events.List();
-            list[0].DurationInMinutes = list[0].DurationInMinutes + 21.03; 
+            list[0].DurationInMinutes = list[0].DurationInMinutes + 21.03;
 
             // Assert
             Assert.NotEqual(list[0].DurationInMinutes, Events.List()[0].DurationInMinutes);
 
+        }
+
+        // ========================================================================
+
+        [Fact]
+
+        public void EventsMethod_List_OrderedById()
+        {
+
+        }
+
+        // ========================================================================
+
+        [Fact]
+
+        public void EventsMethod_List_EmptyDatabaseReturnsEmptyList()
+        {
         }
 
         // ========================================================================
@@ -116,21 +133,46 @@ namespace CalendarCodeTests
             String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
             Database.existingDatabase(existingDB);
             SQLiteConnection connection = Database.dbConnection;
-            
+
             int category = 57;
             double DurationInMinutes = 98.1;
 
             // Act
             Events Events = new Events(connection);
-            Events.Add(DateTime.Now,category,DurationInMinutes,"new Event");
+            Events.Add(DateTime.Now, category, DurationInMinutes, "new Event");
             List<Event> EventsList = Events.List();
             int sizeOfList = Events.List().Count;
 
             // Assert
-            Assert.Equal(numberOfEventsInFile+1, sizeOfList);
+            Assert.Equal(numberOfEventsInFile + 1, sizeOfList);
             Assert.Equal(maxIDInEventFile + 1, EventsList[sizeOfList - 1].Id);
             Assert.Equal(DurationInMinutes, EventsList[sizeOfList - 1].DurationInMinutes);
 
+        }
+
+        // ========================================================================
+
+        [Fact]
+
+        public void EventsMethod_Add_VerifyAllPropertiesStored()
+        {
+
+        }
+
+
+        // ========================================================================
+
+        [Fact]
+        public void EventsMethod_Add_AutoIncrementId()
+        {
+
+        }
+
+        // ========================================================================
+
+        [Fact]
+        public void EventsMethod_Add_WithNullDetails()
+        {
         }
 
         // ========================================================================
@@ -168,7 +210,7 @@ namespace CalendarCodeTests
             Database.existingDatabase(existingDB);
             SQLiteConnection connection = Database.dbConnection;
             Events Events = new Events(connection);
-            
+
             int IdToDelete = 1006;
             int sizeOfList = Events.List().Count;
 
@@ -198,7 +240,7 @@ namespace CalendarCodeTests
             Database.existingDatabase(existingDB);
             SQLiteConnection connection = Database.dbConnection;
             Events Events = new Events(connection);
-            
+
             int IdToDelete = 3;
             // Act
             Events.Delete(IdToDelete);
@@ -209,7 +251,50 @@ namespace CalendarCodeTests
 
         // ========================================================================
 
-       
+        [Fact]
+
+        public void EventsMethod_Delete_VerifyCountDecreases()
+        {
+
+        }
+
+        // ========================================================================
+
+        [Fact]
+        public void EventsMethod_UpdateProperties_AllFieldsUpdated()
+        {
+
+        }
+
+        // ========================================================================
+
+        [Fact]
+
+        public void EventsMethod_UpdateProperties_IdRemainsUnchanged()
+        {
+
+        }
+
+        // ========================================================================
+
+        [Fact]
+
+        public void EventsMethod_UpdateProperties_InvalidIdDoesNotCrash()
+        {
+
+        }
+
+        // ========================================================================
+
+        [Fact]
+
+        public void EventsMethod_UpdateProperties_OnlySpecifiedEventUpdated()
+        {
+
+        }
+
     }
+
+        
 }
 
