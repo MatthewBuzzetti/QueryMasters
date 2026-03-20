@@ -317,25 +317,6 @@ namespace Calendar
             }
 
             /// <summary>
-            /// Loads the information from the database.
-            /// </summary>
-            /// <param name="con">
-            /// The connection to the database.
-            /// </param>
-            /// <example>
-            /// <code>
-            /// <![CDATA[
-            ///   
-            /// _connection = con;
-            /// _LoadFromDatabase(_connection);
-            /// 
-            /// 
-            /// ]]>
-            /// </code>
-            /// </example>
-            private void _LoadFromDatabase(DbConnection con) { }
-            
-            /// <summary>
             /// Resets all the categories to default.
             /// </summary>
             /// 

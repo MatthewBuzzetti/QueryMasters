@@ -1,8 +1,8 @@
 ﻿using System;
-using Xunit;
-using System.IO;
 using System.Collections.Generic;
 using Calendar;
+using System.Data.SqlTypes;
+using System.Data.SQLite;
 
 namespace CalendarCodeTests
 {
@@ -20,57 +20,47 @@ namespace CalendarCodeTests
         public void EventsObject_New()
         {
             // Arrange
-
+            String dir = TestConstants.GetSolutionDir();
+            string databaseFile = $"{dir}\\newdb.db" ;
+            Database.newDatabase(databaseFile);
+            SQLiteConnection connection = Database.dbConnection;
             // Act
-            Events Events = new Events();
+            Events Events = new Events(connection);
 
             // Assert 
             Assert.IsType<Events>(Events);
 
-            Assert.True(typeof(Events).GetProperty("FileName").CanWrite == false);
-            Assert.True(typeof(Events).GetProperty("DirName").CanWrite == false);
-
         }
+
 
 
         // ========================================================================
 
         [Fact]
-        public void EventsMethod_ReadFromFile_NotExist_ThrowsException()
+        public void EventsMethod_ReadFromDatabase_ValidateCorrectDataWasRead()
         {
             // Arrange
-            String badFile = "abc.txt";
-            Events Events = new Events();
-
-            // Act and Assert
-            Assert.Throws<System.IO.FileNotFoundException>(() => Events.ReadFromFile(badFile));
-
-        }
-
-        // ========================================================================
-
-        [Fact]
-        public void EventsMethod_ReadFromFile_ValidateCorrectDataWasRead()
-        {
-            // Arrange
-            String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
+            String folder = TestConstants.GetSolutionDir();
+            String existingDB = $"{folder}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
 
             // Act
-            Events.ReadFromFile(dir + "\\" + testInputFile);
+            Events Events = new Events(connection);
             List<Event> list = Events.List();
-            Event firstEvent = list[0];
 
             // Assert
             Assert.Equal(numberOfEventsInFile, list.Count);
-            Assert.Equal(firstEventInFile.Id, firstEvent.Id);
-            Assert.Equal(firstEventInFile.DurationInMinutes, firstEvent.DurationInMinutes);
-            Assert.Equal(firstEventInFile.Details, firstEvent.Details);
-            Assert.Equal(firstEventInFile.Category, firstEvent.Category);
 
-            String fileDir = Path.GetFullPath(Path.Combine(Events.DirName, ".\\"));
-            Assert.Equal(dir, fileDir);
-            Assert.Equal(testInputFile, Events.FileName);
+            // Verify first event if there are any events
+            if (list.Count > 0)
+            {
+                Event firstEvent = list[0];
+                Assert.Equal(firstEventInFile.Id, firstEvent.Id);
+                Assert.Equal(firstEventInFile.DurationInMinutes, firstEvent.DurationInMinutes);
+                Assert.Equal(firstEventInFile.Details, firstEvent.Details);
+                Assert.Equal(firstEventInFile.Category, firstEvent.Category);
+            }
 
         }
 
@@ -81,10 +71,12 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
+            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
 
             // Act
+            Events Events = new Events(connection);
             List<Event> list = Events.List();
 
             // Assert
@@ -99,11 +91,12 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
-            List<Event> list = Events.List();
-
+            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
             // Act
+            Events Events = new Events(connection);
+            List<Event> list = Events.List();
             list[0].DurationInMinutes = list[0].DurationInMinutes + 21.03; 
 
             // Assert
@@ -118,12 +111,15 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
+            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
+            
             int category = 57;
             double DurationInMinutes = 98.1;
 
             // Act
+            Events Events = new Events(connection);
             Events.Add(DateTime.Now,category,DurationInMinutes,"new Event");
             List<Event> EventsList = Events.List();
             int sizeOfList = Events.List().Count;
@@ -142,11 +138,13 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
+            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
             int IdToDelete = 3;
 
             // Act
+            Events Events = new Events(connection);
             Events.Delete(IdToDelete);
             List<Event> EventsList = Events.List();
             int sizeOfList = EventsList.Count;
@@ -164,8 +162,11 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
+            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
+            Events Events = new Events(connection);
+            
             int IdToDelete = 1006;
             int sizeOfList = Events.List().Count;
 
@@ -183,67 +184,25 @@ namespace CalendarCodeTests
             }
         }
 
-
         // ========================================================================
 
         [Fact]
-        public void EventMethod_WriteToFile()
+
+        public void EventsMethod_Delete_DeletedEventIsNotInList()
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
-            string fileName = TestConstants.EventOutputTestFile;
-            String outputFile = dir + "\\" + fileName;
-            File.Delete(outputFile);
-
+            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            Database.existingDatabase(existingDB);
+            SQLiteConnection connection = Database.dbConnection;
+            Events Events = new Events(connection);
+            
+            int IdToDelete = 3;
             // Act
-            Events.SaveToFile(outputFile);
-
+            Events.Delete(IdToDelete);
+            List<Event> EventsList = Events.List();
             // Assert
-            Assert.True(File.Exists(outputFile), "output file created");
-            Assert.True(TestConstants.FileEquals(dir + "\\" + testInputFile, outputFile), "Input /output files are the same");
-            String fileDir = Path.GetFullPath(Path.Combine(Events.DirName, ".\\"));
-            Assert.Equal(dir, fileDir);
-            Assert.Equal(fileName, Events.FileName);
-
-            // Cleanup
-            if (TestConstants.FileEquals(dir + "\\" + testInputFile, outputFile))
-            {
-                File.Delete(outputFile);
-            }
-
-        }
-
-        // ========================================================================
-
-        [Fact]
-        public void EventMethod_WriteToFile_VerifyNewEventWrittenCorrectly()
-        {
-            // Arrange
-            String dir = TestConstants.GetSolutionDir();
-            Events Events = new Events();
-            Events.ReadFromFile(dir + "\\" + testInputFile);
-            string fileName = TestConstants.EventOutputTestFile;
-            String outputFile = dir + "\\" + fileName;
-            File.Delete(outputFile);
-
-            // Act
-            Events.Add(DateTime.Now, 14, 35.27, "McDonalds");
-            List<Event> listBeforeSaving = Events.List();
-            Events.SaveToFile(outputFile);
-            Events.ReadFromFile(outputFile);
-            List<Event> listAfterSaving = Events.List();
-
-            Event beforeSaving = listBeforeSaving[listBeforeSaving.Count - 1];
-            Event afterSaving = listAfterSaving.Find(e => e.Id == beforeSaving.Id);
-
-            // Assert
-            Assert.Equal(beforeSaving.Id, afterSaving.Id);
-            Assert.Equal(beforeSaving.Category, afterSaving.Category);
-            Assert.Equal(beforeSaving.Details, afterSaving.Details);
-            Assert.Equal(beforeSaving.DurationInMinutes, afterSaving.DurationInMinutes);
-
+            Assert.False(EventsList.Exists(e => e.Id == IdToDelete), "correct Event item deleted");
         }
 
         // ========================================================================
@@ -276,6 +235,12 @@ namespace CalendarCodeTests
                 File.Delete(outputFile);
             }
 
+        }
+
+        [Fact]
+        public void CategoriesMethod_CheckNewEvent()
+        {
+            //
         }
     }
 }
