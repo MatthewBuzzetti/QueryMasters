@@ -1,5 +1,14 @@
-﻿using System.Data.Common;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.IO;
+using System.Xml;
+using System.Globalization;
 using System.Data.SQLite;
+using System.Data.Common;
+
 // ============================================================================
 // (c) Sandy Bultena 2018
 // * Released under the GNU General Public License
@@ -192,6 +201,31 @@ namespace Calendar
             cmd.ExecuteNonQuery();
         }
 
+        public void AddEventToDatabase(Event newEvent)
+        {
+            //string connection = "_";
+
+            var connection = new SQLiteConnection("Data Source=calendar.db;Version=3;");
+
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @" 
+                INSERT INTO Events,
+                (Id, StartDateTime, CategoryId, DurationInMinuites, Details)
+                Values
+                (@Id, @StartDateTime, @CategoryId, @DurationInMinuites, @Details)";
+
+            command.Parameters.AddWithValue("@Id", newEvent.Id);
+            command.Parameters.AddWithValue("@StartDateTime", newEvent.StartDateTime.ToString("yyyy-MM-dd HH:mm:ss"));
+            command.Parameters.AddWithValue("@CategoryId", newEvent.Category);
+            command.Parameters.AddWithValue("@OurationInMinuites", newEvent.DurationInMinutes);
+            command.Parameters.AddWithValue("@Details", newEvent.Details ?? "");
+
+            command.ExecuteNonQuery();
+
+            connection.Close();
+        }
     }
 }
 

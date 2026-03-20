@@ -1,6 +1,4 @@
 ﻿using System;
-using Xunit;
-using System.IO;
 using System.Collections.Generic;
 using Calendar;
 using System.Data.SqlTypes;
@@ -209,7 +207,41 @@ namespace CalendarCodeTests
 
         // ========================================================================
 
-       
+        [Fact]
+        public void EventMethod_WriteToFile_WriteToLastFileWrittenToByDefault()
+        {
+            // Arrange
+            String dir = TestConstants.GetSolutionDir();
+            Events Events = new Events();
+            Events.ReadFromFile(dir + "\\" + testInputFile);
+            string fileName = TestConstants.EventOutputTestFile;
+            String outputFile = dir + "\\" + fileName;
+            File.Delete(outputFile);
+            Events.SaveToFile(outputFile); // output file is now last file that was written to.
+            File.Delete(outputFile);  // Delete the file
+
+            // Act
+            Events.SaveToFile(); // should write to same file as before
+
+            // Assert
+            Assert.True(File.Exists(outputFile), "output file created");
+            String fileDir = Path.GetFullPath(Path.Combine(Events.DirName, ".\\"));
+            Assert.Equal(dir, fileDir);
+            Assert.Equal(fileName, Events.FileName);
+
+            // Cleanup
+            if (TestConstants.FileEquals(dir + "\\" + testInputFile, outputFile))
+            {
+                File.Delete(outputFile);
+            }
+
+        }
+
+        [Fact]
+        public void CategoriesMethod_CheckNewEvent()
+        {
+            //
+        }
     }
 }
 
