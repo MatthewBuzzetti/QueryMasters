@@ -296,7 +296,6 @@ namespace Calendar
 
             cmd.ExecuteNonQuery();
 
-
         }
         // ====================================================================
         // Return list of Events
