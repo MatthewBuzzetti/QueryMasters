@@ -1,11 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Data.SQLite;
-using System.Threading;
-using System.IO;
 
 
 
@@ -81,6 +74,8 @@ namespace Calendar
                 cmd.ExecuteNonQuery();
             }
         }
+    
+
 
         private static void InsertDefaultCategoryTypes()
         {
@@ -89,7 +84,7 @@ namespace Calendar
                 cmd.CommandText = "INSERT INTO categoryTypes (Type) VALUES (@type)";
                 cmd.Parameters.Add("@type", System.Data.DbType.String);
 
-               
+
                 string[] types = { "Event", "AllDayEvent", "Holiday", "Availability" };
                 foreach (string type in types)
                 {
@@ -106,19 +101,19 @@ namespace Calendar
                 cmd.CommandText = "INSERT INTO categories (Description, TypeId) VALUES (@description, @typeId)";
                 cmd.Parameters.Add("@description", System.Data.DbType.String);
                 cmd.Parameters.Add("@typeId", System.Data.DbType.Int32);
-                
+
                 var defaults = new[]
                 {
-                    ("School", 1),
-                    ("Personal", 1),
-                    ("VideoGames", 1),
-                    ("Medical", 1),
-                    ("Sleep", 1),
-                    ("Vacation", 2),
-                    ("Travel days", 2),
-                    ("Canadian Holidays", 3),
-                    ("US Holidays", 3)
-                };
+                            ("School", 1),
+                            ("Personal", 1),
+                            ("VideoGames", 1),
+                            ("Medical", 1),
+                            ("Sleep", 1),
+                            ("Vacation", 2),
+                            ("Travel days", 2),
+                            ("Canadian Holidays", 3),
+                            ("US Holidays", 3)
+                        };
 
                 foreach (var (description, typeId) in defaults)
                 {
@@ -133,20 +128,20 @@ namespace Calendar
         // ===================================================================
         public static void existingDatabase(string filename)
         {
-            
+
 
             CloseDatabaseAndReleaseFile();
 
             if (!File.Exists(filename))
                 throw new FileNotFoundException($"File {filename} does not exist");
-            
+
             string connectionString = $"Data Source={filename}; Foreign Keys=1";
             _connection = new SQLiteConnection(connectionString);
             _connection.Open();
-            
+
         }
 
-       
+
 
 
         // ===================================================================
@@ -157,7 +152,7 @@ namespace Calendar
         {
             if (_connection != null)
             {
-           
+
                 _connection.Close();
                 _connection.Dispose();
                 _connection = null;
