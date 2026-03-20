@@ -256,72 +256,84 @@ namespace Calendar
                 cmd.ExecuteNonQuery();
             }
 
-            // ====================================================================
-            // Return list of Events
-            // Note:  make new copy of list, so user cannot modify what is part of
-            //        this instance
-            // ====================================================================
+        // ====================================================================
+        // Return list of Events
+        // Note:  make new copy of list, so user cannot modify what is part of
+        //        this instance
+        // ====================================================================
+
+        /// <summary>
+        /// Returns a list of all events stored in the database, sorted by Id.
+        /// </summary>
+        /// <returns>A list of Event objects.</returns>
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// Events events = new Events(conn, false);
+        /// List<Event> allEvents = events.List();
+        /// 
+        /// foreach (Event evt in allEvents)
+        /// {
+        ///     Console.WriteLine($"Event {evt.Id}: {evt.Details} at {evt.StartDateTime}");
+        /// }
+        /// ]]>
+        /// </code>
+        /// </example>
+        public List<Category> List()
+            {
+                List<Category> list = new List<Category>();
+
+                using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+                cmd.CommandText = @"
+                SELECT c.Id, c.Description, ct.Type AS TypeName
+                FROM categories c
+                JOIN categoryTypes ct ON c.TypeId = ct.Id";
+
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    int id = reader.GetInt32(0);
+                    string desc = reader.GetString(1);
+                    string typeName = reader.GetString(2);
+
+                    Category.CategoryType type = typeName switch
+                    {
+                        "AllDayEvent" => Category.CategoryType.AllDayEvent,
+                        "Holiday" => Category.CategoryType.Holiday,
+                        "Availability" => Category.CategoryType.Availability,
+                        _ => Category.CategoryType.Event
+                    };
+
+                    list.Add(new Category(id, desc, type));
+                }
+
+                return list;
+            }
+
+            public void Update(int id, Category category, Category.CategoryType newType)
+            {
+                if (!Enum.IsDefined(typeof(Category.CategoryType), newType))
+                    throw new ArgumentException("Invalid category type");
+            }
 
             /// <summary>
-            /// Returns a list of all events stored in the database, sorted by Id.
+            /// Loads the information from the database.
             /// </summary>
-            /// <returns>A list of Event objects.</returns>
+            /// <param name="con">
+            /// The connection to the database.
+            /// </param>
             /// <example>
             /// <code>
             /// <![CDATA[
-            /// Events events = new Events(conn, false);
-            /// List<Event> allEvents = events.List();
+            ///   
+            /// _connection = con;
+            /// _LoadFromDatabase(_connection);
             /// 
-            /// foreach (Event evt in allEvents)
-            /// {
-            ///     Console.WriteLine($"Event {evt.Id}: {evt.Details} at {evt.StartDateTime}");
-            /// }
+            /// 
             /// ]]>
             /// </code>
             /// </example>
-            public List<Category> List()
-            {
-                    List<Category> list = new List<Category>();
-
-                    using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
-                    cmd.CommandText = @"
-                    SELECT c.Id, c.Description, ct.Type AS TypeName
-                    FROM categories c
-                    JOIN categoryTypes ct ON c.TypeId = ct.Id";
-
-                    using var reader = cmd.ExecuteReader();
-                    while (reader.Read())
-                    {
-                        int id = reader.GetInt32(0);
-                        string desc = reader.GetString(1);
-                        string typeName = reader.GetString(2);
-
-                        Category.CategoryType type = typeName switch
-                        {
-                            "AllDayEvent" => Category.CategoryType.AllDayEvent,
-                            "Holiday" => Category.CategoryType.Holiday,
-                            "Availability" => Category.CategoryType.Availability,
-                            _ => Category.CategoryType.Event
-                        };
-
-                        list.Add(new Category(id, desc, type));
-                    }
-
-                    return list;
-            }
-        
-             public void Update(int id, Category category, Category.CategoryType newType)
-             {
-                    if (!Enum.IsDefined(typeof(Category.CategoryType), newType))
-                        throw new ArgumentException("Invalid category type");
-
-                    using var typeCmd = new SQLiteCommand((SQLiteConnection)_connection);
-                    typeCmd.CommandText = "SELECT Id FROM categoryTypes WHERE Type = @typeName";
-                    typeCmd.Parameters.AddWithValue("@typeName", newType.ToString());
-                    int typeId = Convert.ToInt32(typeCmd.ExecuteScalar());
-             }
-
-           
+            private void _LoadFromDatabase(DbConnection con) { }
             
             /// <summary>
             /// Resets all the categories to default.
