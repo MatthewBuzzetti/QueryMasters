@@ -377,52 +377,15 @@ namespace Calendar
             {
                 throw new ArgumentException("Start date cannot be later than End date");
             }
-            // ------------------------------------------------------------------------
-            // create a CalendarItem list with totals,
-            // ------------------------------------------------------------------------
+
+            var query = from c in _categories.List()
+                join e in _events.List() on c.Id equals e.Category
+                where e.StartDateTime >= Start && e.StartDateTime <= End
+                select new { CatId = c.Id, EventId = e.Id, e.StartDateTime, Category = c.Description, e.Details, e.DurationInMinutes, CategoryType = c.Type };
+
             List<CalendarItem> items = new List<CalendarItem>();
             Double totalBusyTime = 0;
 
-
-            var sql = new StringBuilder(@"SELECT c.Id AS CatId, e.Id AS EventId, e.StartDateTime, c.Description AS Category, e.Details, e.DurationInMinutes, ct.Id AS CategoryTypeId, ct.Type AS CategoryType FROM events e
-                                        INNER JOIN categories c ON e.CategoryId = c.Id
-                                        INNER JOIN categoryTypes ct ON c.TypeId = ct.Id
-                                        WHERE e.StartDateTime >= @Start AND e.StartDateTime <= @End");
-
-
-            if (FilterFlag)
-                sql.Append(" AND c.Id = @CategoryID");
-
-            sql.Append(" ORDER BY e.StartDateTime");
-
-            using var cmd = new SQLiteCommand((SQLiteConnection)_con);
-            cmd.Parameters.AddWithValue("@Start", Start.Value.ToString("o"));
-            cmd.Parameters.AddWithValue("@End", End.Value.ToString("o"));
-
-            if (FilterFlag)
-                cmd.Parameters.AddWithValue("@CategoryID", CategoryID);
-            cmd.CommandText = sql.ToString();
-            using var reader = cmd.ExecuteReader();
-            while (reader.Read())
-            {
-                // Parse the enum from the stored integer Id in categoryTypes
-                var categoryType = (Category.CategoryType)reader.GetInt32(reader.GetOrdinal("CategoryTypeId"));
-
-                if (categoryType != Category.CategoryType.Availability)
-                    totalBusyTime += reader.GetDouble(reader.GetOrdinal("DurationInMinutes"));
-
-                items.Add(new CalendarItem
-                {
-                    CategoryID = reader.GetInt32(reader.GetOrdinal("CatId")),
-                    EventID = reader.GetInt32(reader.GetOrdinal("EventId")),
-                    ShortDescription = reader.GetString(reader.GetOrdinal("Details")),
-                    StartDateTime = DateTime.Parse(reader.GetString(reader.GetOrdinal("StartDateTime"))),
-                    DurationInMinutes = reader.GetDouble(reader.GetOrdinal("DurationInMinutes")),
-                    Category = reader.GetString(reader.GetOrdinal("Category")),
-                    BusyTime = totalBusyTime,
-                    CategoryType = categoryType
-                });
-            }
 
             return items;
         }
