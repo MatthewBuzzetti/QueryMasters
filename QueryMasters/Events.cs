@@ -69,7 +69,8 @@ namespace Calendar
         /// </example>
         public void Add(DateTime date, int category, Double duration, String details)
         {
-
+            using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+            
         }
 
         // ====================================================================
