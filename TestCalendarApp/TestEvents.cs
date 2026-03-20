@@ -156,6 +156,27 @@ namespace CalendarCodeTests
 
         public void EventsMethod_Add_VerifyAllPropertiesStored()
         {
+            // Arrange
+            String dir = TestConstants.GetSolutionDir();
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
+            SQLiteConnection connection = Database.dbConnection;
+            Events events = new Events(connection);
+
+            int category = 57;
+            double DurationInMinutes = 98.1;
+
+            Events Events = new Events(connection);
+
+            // Act
+            Events.Add(DateTime.Now, category, DurationInMinutes, "new Event");
+            List<Event> EventsList = Events.List();
+
+            // Assert
+            Assert.Equal(category, EventsList[EventsList.Count - 1].Category);
+            Assert.Equal(DurationInMinutes, EventsList[EventsList.Count - 1].DurationInMinutes);
 
         }
 
@@ -165,7 +186,41 @@ namespace CalendarCodeTests
         [Fact]
         public void EventsMethod_Add_AutoIncrementId()
         {
+            // Arrange
+            String dir = TestConstants.GetSolutionDir();
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
+            SQLiteConnection connection = Database.dbConnection;
+            Events events = new Events(connection);
 
+            int initialCount = events.List().Count;
+            int lastId = initialCount > 0 ? events.List()[initialCount - 1].Id : 0;
+
+            // Act - Add 3 events
+            events.Add(DateTime.Now, 1, 30.0, "First Event");
+            events.Add(DateTime.Now.AddHours(1), 2, 45.0, "Second Event");
+            events.Add(DateTime.Now.AddHours(2), 3, 60.0, "Third Event");
+
+            List<Event> eventsList = events.List();
+
+            // Assert - Verify we have 3 more events
+            Assert.Equal(initialCount + 3, eventsList.Count);
+
+            // Verify IDs are sequential and incrementing
+            Event event1 = eventsList[initialCount];
+            Event event2 = eventsList[initialCount + 1];
+            Event event3 = eventsList[initialCount + 2];
+
+            Assert.Equal(lastId + 1, event1.Id);
+            Assert.Equal(lastId + 2, event2.Id);
+            Assert.Equal(lastId + 3, event3.Id);
+
+            // Verify each ID is unique
+            Assert.NotEqual(event1.Id, event2.Id);
+            Assert.NotEqual(event2.Id, event3.Id);
+            Assert.NotEqual(event1.Id, event3.Id);
         }
 
         // ========================================================================
@@ -255,7 +310,24 @@ namespace CalendarCodeTests
 
         public void EventsMethod_Delete_VerifyCountDecreases()
         {
+            // Arrange
+            String dir = TestConstants.GetSolutionDir();
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
+            SQLiteConnection connection = Database.dbConnection;
+            Events events = new Events(connection);
 
+            int initialCount = events.List().Count;
+            int idToDelete = events.List()[0].Id;
+
+            // Act
+            events.Delete(idToDelete);
+
+            // Assert
+            int newCount = events.List().Count;
+            Assert.Equal(initialCount - 1, newCount);
         }
 
         // ========================================================================
