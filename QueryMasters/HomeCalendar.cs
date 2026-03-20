@@ -370,6 +370,9 @@ namespace Calendar
             Start = Start ?? new DateTime(1900, 1, 1);
             End = End ?? new DateTime(2500, 1, 1);
 
+            if (End.Value.TimeOfDay == TimeSpan.Zero)
+                End.Value.AddHours(23).AddMinutes(59).AddSeconds(59);
+
             if (Start > End)
             {
                 throw new ArgumentException("Start date cannot be later than End date");
