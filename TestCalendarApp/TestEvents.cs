@@ -372,7 +372,35 @@ namespace CalendarCodeTests
 
         public void EventsMethod_UpdateProperties_IdRemainsUnchanged()
         {
+            // Arrange
+            String dir = TestConstants.GetSolutionDir();
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
+            SQLiteConnection connection = Database.dbConnection;
+            Events events = new Events(connection);
 
+            // Get an existing event
+            int originalId = events.List()[0].Id;
+
+            // New values
+            DateTime newStartDateTime = new DateTime(2026, 6, 15, 10, 0, 0);
+            string newDetails = "Modified Details";
+            double newDuration = 90.0;
+            int newCategoryId = 3;
+
+            // Act - make sure to change update method name accrodingly
+            events.UpdateProperties(originalId, newStartDateTime, newDetails, newDuration, newCategoryId);
+
+            // Assert - Verify ID hasn't changed
+            Event updatedEvent = events.List().Find(e => e.Id == originalId);
+
+            Assert.NotNull(updatedEvent);
+            Assert.Equal(originalId, updatedEvent.Id);
+
+            // Also verify the event was actually updated (not just left alone)
+            Assert.Equal(newDetails, updatedEvent.Details);
         }
 
         // ========================================================================
@@ -381,15 +409,101 @@ namespace CalendarCodeTests
 
         public void EventsMethod_UpdateProperties_InvalidIdDoesNotCrash()
         {
+            String dir = TestConstants.GetSolutionDir();
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
+            SQLiteConnection connection = Database.dbConnection;
+            Events Events = new Events(connection);
+
+            int IdToUpdate = 100;
+            int sizeOfList = Events.List().Count;
+
+            //Act
+            try
+            {
+                Events.Update(IdToUpdate);
+                Assert.Equal(sizeOfList, Events.List().Count);
+            }
+
+            // Assert
+            catch
+            {
+                Assert.True(false, "Invalid ID causes Update to break");
+            }
 
         }
 
         // ========================================================================
 
         [Fact]
-
+        // makes sure that Update targets the correct event in db
         public void EventsMethod_UpdateProperties_OnlySpecifiedEventUpdated()
         {
+            // Arrange
+            String dir = TestConstants.GetSolutionDir();
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
+            SQLiteConnection connection = Database.dbConnection;
+            Events events = new Events(connection);
+
+            // Get 3 events to work with
+            List<Event> originalList = events.List();
+            Assert.True(originalList.Count >= 3, "Need at least 3 events in test database");
+
+            Event event1 = originalList[0];
+            Event event2 = originalList[1];
+            Event event3 = originalList[2];
+
+            // Store original values of events 1 and 3
+            int event1_OriginalId = event1.Id;
+            DateTime event1_OriginalStartDateTime = event1.StartDateTime;
+            string event1_OriginalDetails = event1.Details;
+            double event1_OriginalDuration = event1.DurationInMinutes;
+            int event1_OriginalCategoryId = event1.Category;
+
+            int event3_OriginalId = event3.Id;
+            DateTime event3_OriginalStartDateTime = event3.StartDateTime;
+            string event3_OriginalDetails = event3.Details;
+            double event3_OriginalDuration = event3.DurationInMinutes;
+            int event3_OriginalCategoryId = event3.Category;
+
+            // Act - Update ONLY event #2
+            DateTime newStartDateTime = new DateTime(2026, 3, 15, 11, 30, 0);
+            string newDetails = "Updated Event 2 Only";
+            double newDuration = 75.5;
+            int newCategoryId = 4;
+
+            events.UpdateProperties(event2.Id, newStartDateTime, newDetails, newDuration, newCategoryId);
+
+            // Assert - Get fresh list after update
+            List<Event> updatedList = events.List();
+
+            Event updatedEvent1 = updatedList.Find(e => e.Id == event1_OriginalId);
+            Event updatedEvent2 = updatedList.Find(e => e.Id == event2.Id);
+            Event updatedEvent3 = updatedList.Find(e => e.Id == event3_OriginalId);
+
+            // Verify event #2 was updated
+            Assert.Equal(newStartDateTime, updatedEvent2.StartDateTime);
+            Assert.Equal(newDetails, updatedEvent2.Details);
+            Assert.Equal(newDuration, updatedEvent2.DurationInMinutes);
+            Assert.Equal(newCategoryId, updatedEvent2.Category);
+
+            // Verify event #1 remains unchanged
+            Assert.Equal(event1_OriginalStartDateTime, updatedEvent1.StartDateTime);
+            Assert.Equal(event1_OriginalDetails, updatedEvent1.Details);
+            Assert.Equal(event1_OriginalDuration, updatedEvent1.DurationInMinutes);
+            Assert.Equal(event1_OriginalCategoryId, updatedEvent1.Category);
+
+            // Verify event #3 remains unchanged
+            Assert.Equal(event3_OriginalStartDateTime, updatedEvent3.StartDateTime);
+            Assert.Equal(event3_OriginalDetails, updatedEvent3.Details);
+            Assert.Equal(event3_OriginalDuration, updatedEvent3.DurationInMinutes);
+            Assert.Equal(event3_OriginalCategoryId, updatedEvent3.Category);
+
 
         }
 
