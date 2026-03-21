@@ -205,9 +205,6 @@ namespace Calendar
         }
 
 
-
-
-
         /// <summary>
         /// Updates an existing event in the database with new properties.
         /// </summary>
@@ -244,9 +241,6 @@ namespace Calendar
             cmd.Parameters.AddWithValue("@categoryId", categoryId);
             cmd.ExecuteNonQuery();
         }
-
-
-
 
 
         /// <summary>
