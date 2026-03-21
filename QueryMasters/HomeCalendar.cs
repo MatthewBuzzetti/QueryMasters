@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -712,11 +713,14 @@ namespace Calendar
         /// </example>
         public List<CalendarItemsByCategory> GetCalendarItemsByCategory(DateTime? Start, DateTime? End, bool FilterFlag, int CategoryID)
         {
+            //I set defaults if start/end are null
+            DateTime startDate = Start ?? new DateTime(1900, 1, 1);
+            DateTime endDate = End ?? new DateTime(2500, 1, 1);
             // -----------------------------------------------------------------------
             // get all items first
             // -----------------------------------------------------------------------
             List<CalendarItem> filteredItems = GetCalendarItems(Start, End, FilterFlag, CategoryID);
-
+            List<Event> allEvents = _events.List();
             // -----------------------------------------------------------------------
             // Group by Category
             // -----------------------------------------------------------------------
@@ -728,23 +732,29 @@ namespace Calendar
             var summary = new List<CalendarItemsByCategory>();
             foreach (var CategoryGroup in GroupedByCategory.OrderBy(g => g.Key))
             {
-                // calculate totalBusyTime for this category, and create list of items
-                double total = 0;
-                var items = new List<CalendarItem>();
-                foreach (var item in CategoryGroup)
-                {
-                    if (item.CategoryType != Category.CategoryType.Availability)
-                        total = total + item.DurationInMinutes;
+                double runningBusyTime = 0;  // <== reset for each category
+                List<CalendarItem> items = new List<CalendarItem>();
 
-                    items.Add(item);
+                foreach (var e in CategoryGroup.OrderBy(q => q.StartDateTime))
+                {
+                    // accumulate busy time for this category (only count non-availability items)
+                    if (e.CategoryType != Category.CategoryType.Availability)
+                        runningBusyTime += e.DurationInMinutes;
+                    
+
+                    items.Add(new CalendarItem
+                    {
+                        // ... other properties
+                        BusyTime = runningBusyTime  // ← Running total within this category
+                    });
                 }
 
-                // Add new CalendarItemsByCategory to our list
+                // TotalBusyTime for the category = final runningBusyTime
                 summary.Add(new CalendarItemsByCategory
                 {
-                    Category = CategoryGroup.Key,
+                    Category = categoryDescription,
                     Items = items,
-                    TotalBusyTime = total
+                    TotalBusyTime = runningBusyTime  // ← Same as last item's BusyTime
                 });
             }
 
