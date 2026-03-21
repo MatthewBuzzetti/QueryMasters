@@ -24,21 +24,62 @@ namespace Calendar
     // ====================================================================
 
     /// <summary>
-    /// Represents a collection of calendar events that can be managed in memory and persisted to or loaded from a file.
+    /// Represents a collection of calendar events that are managed and persisted using an SQLite database.
     /// </summary>
-    /// <remarks>The class contains info about the most recently used file and directory, which can be accessed via the FileName and DirName properties.
+    /// 
+    /// <remarks>
+    /// The class relies on a database connection to interact with the underlying database. 
+    /// It provides functionality to add, delete, update, and retrieve lists of events.
     /// </remarks>
+    /// 
+    /// <example>
+    /// <code>
+    /// <![CDATA[
+    /// 
+    /// // Initialize with an open database connection
+    /// Events events = new Events(conn);
+    /// 
+    /// // Add a new event
+    /// events.Add(DateTime.Now, 1, 60, "Team Sync");
+    /// 
+    /// // Retrieve stored events
+    /// List<Event> allEvents = events.List();
+    /// 
+    /// // Print all retrieved events
+    /// foreach (Event evt in allEvents)
+    /// {
+    ///     Console.WriteLine($"Event {evt.Id}: {evt.Details} at {evt.StartDateTime}");
+    /// }
+    /// 
+    /// ]]>
+    /// </code>
+    /// </example>
     public class Events
     {
-        private DbConnection _connection;   //    *** FIELD TO STORE DATABASE CONNECTION  *** 
+        // The database connection used to manage events in the collection.
+        private DbConnection _connection;
 
-        // ======================   NEW STUFF FOR THE DATABASE   ======================
 
-
-        public Events(DbConnection con)     //    *** CONSTRUCTOR FOR EVENTS, WHICH REQUIRES A DATABASE CONNECTION TO ADD, REMOVE AND RETREIVE  ***    
+        /// <summary>
+        /// Initializes a new instance of Events using the specified database connection.
+        /// </summary>
+        /// 
+        /// <param name="con">The database connection used to manage events.</param>
+        /// 
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// SQLiteConnection conn = (connect to your database here);
+        /// Events eventsList = new Events(conn);
+        /// ]]>
+        /// </code>
+        /// </example>
+        public Events(DbConnection con)   
         {
             _connection = con;
         }
+
+
 
         // ====================================================================
         // Add Event
@@ -56,7 +97,7 @@ namespace Calendar
         /// <example>
         /// <code>
         /// <![CDATA[
-        /// Events events = new Events();
+        /// Events events = new Events(conn);
         /// 
         /// events.Add(new DateTime(2024, 2, 10, 9, 0, 0), 1, 60, "Meeting");
         /// events.Add(new DateTime(2024, 2, 10, 14, 30, 0), 2, 120, "Presentation");
@@ -78,6 +119,8 @@ namespace Calendar
 
         }
 
+
+
         // ====================================================================
         // Delete Event
         // ====================================================================
@@ -86,16 +129,16 @@ namespace Calendar
         /// Removes the event with the specified id from the collection.
         /// </summary>
         /// <param name="Id">The unique id of the event to remove.</param>
-        /// example>
+        /// <example>
         /// <code>
         /// <![CDATA[
-        /// Events events = new Events();
+        /// Events events = new Events(conn);
         /// events.Add(DateTime.Now, 1, 60, "Meeting");
         /// events.Add(DateTime.Now.AddDays(1), 2, 30, "Code review");
         /// 
         /// int event1 = events.List()[0].Id;
         /// 
-        /// events.delete(event1)
+        /// events.Delete(event1);
         /// 
         /// 
         /// ]]>
@@ -109,6 +152,8 @@ namespace Calendar
             cmd.ExecuteNonQuery();
 
         }
+
+
         // ====================================================================
         // Return list of Events
         // Note:  make new copy of list, so user cannot modify what is part of
@@ -159,6 +204,25 @@ namespace Calendar
             return list;
         }
 
+
+        /// <summary>
+        /// Updates an existing event in the database with new properties.
+        /// </summary>
+        /// 
+        /// <param name="id">The unique id of the event</param>
+        /// <param name="startDateTime">The new start date and time of the event</param>
+        /// <param name="durationInMinutes">The new duration of the event in minutes</param>
+        /// <param name="details">The new description or details of the event</param>
+        /// <param name="categoryId">The new category id for the event</param>
+        /// 
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// Events events = new Events(conn);
+        /// events.Update(1, "2024-02-10 10:30:00", 60.5f, "Updated meeting time", 2);
+        /// ]]>
+        /// </code>
+        /// </example>
         public void Update(int id, string startDateTime, float durationInMinutes, string details, int categoryId)
         {
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
@@ -178,6 +242,22 @@ namespace Calendar
             cmd.ExecuteNonQuery();
         }
 
+
+        /// <summary>
+        /// Adds a new event object into the database
+        /// </summary>
+        /// 
+        /// <param name="newEvent">An Event object</param>
+        /// 
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// Events events = new Events(conn);
+        /// Event presentation = new Event(5, new DateTime(2024, 5, 20), 1, 120, "Annual Presentation");
+        /// events.AddEventToDatabase(presentation);
+        /// ]]>
+        /// </code>
+        /// </example>
         public void AddEventToDatabase(Event newEvent)
         {
             //string connection = "_";
@@ -188,15 +268,15 @@ namespace Calendar
 
             var command = connection.CreateCommand();
             command.CommandText = @" 
-                INSERT INTO Events,
-                (Id, StartDateTime, CategoryId, DurationInMinuites, Details)
-                Values
-                (@Id, @StartDateTime, @CategoryId, @DurationInMinuites, @Details)";
+                INSERT INTO Events
+                (Id, StartDateTime, CategoryId, DurationInMinutes, Details)
+                VALUES
+                (@Id, @StartDateTime, @CategoryId, @DurationInMinutes, @Details)";
 
             command.Parameters.AddWithValue("@Id", newEvent.Id);
             command.Parameters.AddWithValue("@StartDateTime", newEvent.StartDateTime.ToString("yyyy-MM-dd HH:mm:ss"));
             command.Parameters.AddWithValue("@CategoryId", newEvent.Category);
-            command.Parameters.AddWithValue("@OurationInMinuites", newEvent.DurationInMinutes);
+            command.Parameters.AddWithValue("@DurationInMinutes", newEvent.DurationInMinutes);
             command.Parameters.AddWithValue("@Details", newEvent.Details ?? "");
             command.ExecuteNonQuery();
             connection.Close();
