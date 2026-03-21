@@ -713,48 +713,52 @@ namespace Calendar
         /// </example>
         public List<CalendarItemsByCategory> GetCalendarItemsByCategory(DateTime? Start, DateTime? End, bool FilterFlag, int CategoryID)
         {
-            //I set defaults if start/end are null
-            DateTime startDate = Start ?? new DateTime(1900, 1, 1);
-            DateTime endDate = End ?? new DateTime(2500, 1, 1);
             // -----------------------------------------------------------------------
-            // get all items first
+            // Get all filtered items first (reuse existing method!)
             // -----------------------------------------------------------------------
             List<CalendarItem> filteredItems = GetCalendarItems(Start, End, FilterFlag, CategoryID);
-            List<Event> allEvents = _events.List();
+
             // -----------------------------------------------------------------------
             // Group by Category
             // -----------------------------------------------------------------------
-            var GroupedByCategory = filteredItems.GroupBy(c => c.Category);
+            var groupedByCategory = filteredItems.GroupBy(c => c.Category);
 
             // -----------------------------------------------------------------------
-            // create new list
+            // Create summary list
             // -----------------------------------------------------------------------
             var summary = new List<CalendarItemsByCategory>();
-            foreach (var CategoryGroup in GroupedByCategory.OrderBy(g => g.Key))
+
+            foreach (var categoryGroup in groupedByCategory.OrderBy(g => g.Key))
             {
-                double runningBusyTime = 0;  // <== reset for each category
+                string categoryDescription = categoryGroup.Key;  // ← Get category name
+                double runningBusyTime = 0;
                 List<CalendarItem> items = new List<CalendarItem>();
 
-                foreach (var e in CategoryGroup.OrderBy(q => q.StartDateTime))
+                foreach (var e in categoryGroup.OrderBy(q => q.StartDateTime))
                 {
-                    // accumulate busy time for this category (only count non-availability items)
+                    // Accumulate busy time (excluding Availability)
                     if (e.CategoryType != Category.CategoryType.Availability)
                         runningBusyTime += e.DurationInMinutes;
-                    
 
+                    // Add the item with updated running total
                     items.Add(new CalendarItem
                     {
-                        // ... other properties
-                        BusyTime = runningBusyTime  // ← Running total within this category
+                        CategoryID = e.CategoryID,
+                        EventID = e.EventID,
+                        ShortDescription = e.ShortDescription,
+                        StartDateTime = e.StartDateTime,
+                        DurationInMinutes = e.DurationInMinutes,
+                        Category = e.Category,
+                        BusyTime = runningBusyTime,  // ← Running total within category
+                        CategoryType = e.CategoryType
                     });
                 }
 
-                // TotalBusyTime for the category = final runningBusyTime
                 summary.Add(new CalendarItemsByCategory
                 {
                     Category = categoryDescription,
                     Items = items,
-                    TotalBusyTime = runningBusyTime  // ← Same as last item's BusyTime
+                    TotalBusyTime = runningBusyTime
                 });
             }
 
