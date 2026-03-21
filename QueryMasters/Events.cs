@@ -97,7 +97,7 @@ namespace Calendar
         /// <example>
         /// <code>
         /// <![CDATA[
-        /// Events events = new Events();
+        /// Events events = new Events(conn);
         /// 
         /// events.Add(new DateTime(2024, 2, 10, 9, 0, 0), 1, 60, "Meeting");
         /// events.Add(new DateTime(2024, 2, 10, 14, 30, 0), 2, 120, "Presentation");
@@ -129,16 +129,16 @@ namespace Calendar
         /// Removes the event with the specified id from the collection.
         /// </summary>
         /// <param name="Id">The unique id of the event to remove.</param>
-        /// example>
+        /// <example>
         /// <code>
         /// <![CDATA[
-        /// Events events = new Events();
+        /// Events events = new Events(conn);
         /// events.Add(DateTime.Now, 1, 60, "Meeting");
         /// events.Add(DateTime.Now.AddDays(1), 2, 30, "Code review");
         /// 
         /// int event1 = events.List()[0].Id;
         /// 
-        /// events.delete(event1)
+        /// events.Delete(event1);
         /// 
         /// 
         /// ]]>
@@ -268,15 +268,15 @@ namespace Calendar
 
             var command = connection.CreateCommand();
             command.CommandText = @" 
-                INSERT INTO Events,
-                (Id, StartDateTime, CategoryId, DurationInMinuites, Details)
-                Values
-                (@Id, @StartDateTime, @CategoryId, @DurationInMinuites, @Details)";
+                INSERT INTO Events
+                (Id, StartDateTime, CategoryId, DurationInMinutes, Details)
+                VALUES
+                (@Id, @StartDateTime, @CategoryId, @DurationInMinutes, @Details)";
 
             command.Parameters.AddWithValue("@Id", newEvent.Id);
             command.Parameters.AddWithValue("@StartDateTime", newEvent.StartDateTime.ToString("yyyy-MM-dd HH:mm:ss"));
             command.Parameters.AddWithValue("@CategoryId", newEvent.Category);
-            command.Parameters.AddWithValue("@OurationInMinuites", newEvent.DurationInMinutes);
+            command.Parameters.AddWithValue("@DurationInMinutes", newEvent.DurationInMinutes);
             command.Parameters.AddWithValue("@Details", newEvent.Details ?? "");
             command.ExecuteNonQuery();
             connection.Close();
