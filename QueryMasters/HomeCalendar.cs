@@ -745,7 +745,7 @@ namespace Calendar
                     if (e.CategoryType != Category.CategoryType.Availability)
                         runningBusyTime += e.DurationInMinutes;
 
-                    // Add the item with updated running total
+                    // Add the item with updated running total for each category
                     items.Add(new CalendarItem
                     {
                         CategoryID = e.CategoryID,
@@ -754,7 +754,7 @@ namespace Calendar
                         StartDateTime = e.StartDateTime,
                         DurationInMinutes = e.DurationInMinutes,
                         Category = e.Category,
-                        BusyTime = runningBusyTime,  // ← Running total within category
+                        BusyTime = runningBusyTime,  // calcualte running total within each category
                         CategoryType = e.CategoryType
                     });
                 }
