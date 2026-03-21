@@ -24,12 +24,39 @@ namespace Calendar
     // ====================================================================
 
     /// <summary>
-    /// Represents a collection of calendar events that can be managed in memory and persisted to or loaded from a file.
+    /// Represents a collection of calendar events that are managed and persisted using an SQLite database.
     /// </summary>
-    /// <remarks>The class contains info about the most recently used file and directory, which can be accessed via the FileName and DirName properties.
+    /// 
+    /// <remarks>
+    /// The class relies on a database connection to interact with the underlying database. 
+    /// It provides functionality to add, delete, update, and retrieve lists of events.
     /// </remarks>
+    /// 
+    /// <example>
+    /// <code>
+    /// <![CDATA[
+    /// 
+    /// // Initialize with an open database connection
+    /// Events events = new Events(conn);
+    /// 
+    /// // Add a new event
+    /// events.Add(DateTime.Now, 1, 60, "Team Sync");
+    /// 
+    /// // Retrieve stored events
+    /// List<Event> allEvents = events.List();
+    /// 
+    /// // Print all retrieved events
+    /// foreach (Event evt in allEvents)
+    /// {
+    ///     Console.WriteLine($"Event {evt.Id}: {evt.Details} at {evt.StartDateTime}");
+    /// }
+    /// 
+    /// ]]>
+    /// </code>
+    /// </example>
     public class Events
     {
+        // The database connection used to manage events in the collection.
         private DbConnection _connection;
 
 
