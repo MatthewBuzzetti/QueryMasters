@@ -151,9 +151,15 @@ namespace CalendarCodeTests
             String dir = TestConstants.GetSolutionDir();
             String emptyDB = $"{dir}\\emptyEvents.db";
 
-            // Create a completely new database with no events
-            Database.newDatabase(emptyDB, insertDefaults: false);
+            // Create a new database
+            Database.newDatabase(emptyDB);
             SQLiteConnection connection = Database.dbConnection;
+
+            // Manually clear the events table to make it empty
+            using var cmd = new SQLiteCommand(connection);
+            cmd.CommandText = "DELETE FROM events";
+            cmd.ExecuteNonQuery();
+
             Events events = new Events(connection);
 
             // Act
@@ -421,11 +427,11 @@ namespace CalendarCodeTests
             // New values for all fields
             DateTime newStartDateTime = new DateTime(2025, 12, 25, 14, 30, 0);
             string newDetails = "Updated Event Details";
-            double newDuration = 125.5;
+            float newDuration = 125.5f;
             int newCategoryId = 5;
 
-            // Act
-            events.UpdateProperties(idToUpdate, newStartDateTime, newDetails, newDuration, newCategoryId);
+            // Act // Update(int id, string startDateTime, float durationInMinutes, string details, int categoryId)
+            events.Update(idToUpdate, newStartDateTime, newDuration, newDetails, newCategoryId);
 
             // Assert - Retrieve the updated event
             Event updatedEvent = events.List().Find(e => e.Id == idToUpdate);
@@ -434,7 +440,7 @@ namespace CalendarCodeTests
             Assert.Equal(newStartDateTime, updatedEvent.StartDateTime);
             Assert.Equal(newDetails, updatedEvent.Details);
             Assert.Equal(newDuration, updatedEvent.DurationInMinutes);
-            Assert.Equal(newCategoryId, updatedEvent.CategoryId);
+            Assert.Equal(newCategoryId, updatedEvent.Category);
         }
 
         // ========================================================================
@@ -458,11 +464,11 @@ namespace CalendarCodeTests
             // New values
             DateTime newStartDateTime = new DateTime(2026, 6, 15, 10, 0, 0);
             string newDetails = "Modified Details";
-            double newDuration = 90.0;
+            float newDuration = 90.0f;
             int newCategoryId = 3;
 
             // Act - make sure to change update method name accrodingly
-            events.UpdateProperties(originalId, newStartDateTime, newDetails, newDuration, newCategoryId);
+            events.Update(originalId, newStartDateTime, newDuration, newDetails, newCategoryId);
 
             // Assert - Verify ID hasn't changed
             Event updatedEvent = events.List().Find(e => e.Id == originalId);
@@ -480,28 +486,35 @@ namespace CalendarCodeTests
 
         public void EventsMethod_UpdateProperties_InvalidIdDoesNotCrash()
         {
+            
+            // Arrange
             String dir = TestConstants.GetSolutionDir();
             String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
             String messyDB = $"{dir}\\messy.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             Database.existingDatabase(messyDB);
             SQLiteConnection connection = Database.dbConnection;
-            Events Events = new Events(connection);
+            Events events = new Events(connection);
 
-            int IdToUpdate = 100;
-            int sizeOfList = Events.List().Count;
+            int invalidId = 9999;  // ID that doesn't exist
+            int sizeOfList = events.List().Count;
 
-            //Act
+            // New values (doesn't matter what they are since ID doesn't exist)
+            DateTime newStartDateTime = new DateTime(2026, 1, 1);
+            string newDetails = "Should not be added";
+            float newDuration = 60.0f;
+            int newCategoryId = 1;
+
+            // Act
             try
             {
-                Events.Update(IdToUpdate);
-                Assert.Equal(sizeOfList, Events.List().Count);
+                events.Update(invalidId, newStartDateTime, newDuration, newDetails, newCategoryId);
+                Assert.Equal(sizeOfList, events.List().Count);  // Count should remain the same
             }
-
             // Assert
             catch
             {
-                Assert.True(false, "Invalid ID causes Update to break");
+                Assert.True(false, "Invalid ID causes UpdateProperties to break");
             }
 
         }
@@ -545,10 +558,10 @@ namespace CalendarCodeTests
             // Act - Update ONLY event #2
             DateTime newStartDateTime = new DateTime(2026, 3, 15, 11, 30, 0);
             string newDetails = "Updated Event 2 Only";
-            double newDuration = 75.5;
+            float newDuration = 75.5f;
             int newCategoryId = 4;
 
-            events.UpdateProperties(event2.Id, newStartDateTime, newDetails, newDuration, newCategoryId);
+            events.Update(event2.Id, newStartDateTime, newDuration, newDetails, newCategoryId);
 
             // Assert - Get fresh list after update
             List<Event> updatedList = events.List();
