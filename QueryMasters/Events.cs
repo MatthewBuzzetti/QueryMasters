@@ -167,7 +167,7 @@ namespace Calendar
         /// <example>
         /// <code>
         /// <![CDATA[
-        /// Events events = new Events(conn, false);
+        /// Events events = new Events(conn);
         /// List<Event> allEvents = events.List();
         /// 
         /// foreach (Event evt in allEvents)
