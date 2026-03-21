@@ -30,15 +30,29 @@ namespace Calendar
     /// </remarks>
     public class Events
     {
-        private DbConnection _connection;   //    *** FIELD TO STORE DATABASE CONNECTION  *** 
-
-        // ======================   NEW STUFF FOR THE DATABASE   ======================
+        private DbConnection _connection;
 
 
-        public Events(DbConnection con)     //    *** CONSTRUCTOR FOR EVENTS, WHICH REQUIRES A DATABASE CONNECTION TO ADD, REMOVE AND RETREIVE  ***    
+        /// <summary>
+        /// Initializes a new instance of Events using the specified database connection.
+        /// </summary>
+        /// 
+        /// <param name="con">The database connection used to manage events.</param>
+        /// 
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// SQLiteConnection conn = (connect to your database here);
+        /// Events eventsList = new Events(conn);
+        /// ]]>
+        /// </code>
+        /// </example>
+        public Events(DbConnection con)   
         {
             _connection = con;
         }
+
+
 
         // ====================================================================
         // Add Event
@@ -78,6 +92,8 @@ namespace Calendar
 
         }
 
+
+
         // ====================================================================
         // Delete Event
         // ====================================================================
@@ -109,6 +125,8 @@ namespace Calendar
             cmd.ExecuteNonQuery();
 
         }
+
+
         // ====================================================================
         // Return list of Events
         // Note:  make new copy of list, so user cannot modify what is part of
@@ -159,6 +177,28 @@ namespace Calendar
             return list;
         }
 
+
+
+
+
+        /// <summary>
+        /// Updates an existing event in the database with new properties.
+        /// </summary>
+        /// 
+        /// <param name="id">The unique id of the event</param>
+        /// <param name="startDateTime">The new start date and time of the event</param>
+        /// <param name="durationInMinutes">The new duration of the event in minutes</param>
+        /// <param name="details">The new description or details of the event</param>
+        /// <param name="categoryId">The new category id for the event</param>
+        /// 
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// Events events = new Events(conn);
+        /// events.Update(1, "2024-02-10 10:30:00", 60.5f, "Updated meeting time", 2);
+        /// ]]>
+        /// </code>
+        /// </example>
         public void Update(int id, string startDateTime, float durationInMinutes, string details, int categoryId)
         {
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
@@ -178,6 +218,25 @@ namespace Calendar
             cmd.ExecuteNonQuery();
         }
 
+
+
+
+
+        /// <summary>
+        /// Adds a new event object into the database
+        /// </summary>
+        /// 
+        /// <param name="newEvent">An Event object</param>
+        /// 
+        /// <example>
+        /// <code>
+        /// <![CDATA[
+        /// Events events = new Events(conn);
+        /// Event presentation = new Event(5, new DateTime(2024, 5, 20), 1, 120, "Annual Presentation");
+        /// events.AddEventToDatabase(presentation);
+        /// ]]>
+        /// </code>
+        /// </example>
         public void AddEventToDatabase(Event newEvent)
         {
             //string connection = "_";
