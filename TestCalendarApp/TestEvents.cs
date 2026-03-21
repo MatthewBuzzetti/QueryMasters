@@ -112,6 +112,32 @@ namespace CalendarCodeTests
 
         public void EventsMethod_List_OrderedById()
         {
+            // Arrange
+            String dir = TestConstants.GetSolutionDir();
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
+            SQLiteConnection connection = Database.dbConnection;
+            Events events = new Events(connection);
+
+            //Act
+            events.Add(new DateTime(2026, 12, 1), 5, 60.0, "Event Z");
+            events.Add(new DateTime(2026, 1, 1), 2, 30.0, "Event A");
+            events.Add(new DateTime(2026, 6, 15), 3, 45.0, "Event M");
+
+            // Act
+            List<Event> list = events.List();
+
+            // Assert - Verify list is ordered by Id (ascending)
+            Assert.True(list.Count >= 3, "Should have at least 3 events");
+
+            for (int i = 0; i < list.Count - 1; i++)
+            {
+                Assert.True(list[i].Id < list[i + 1].Id,
+                    $"Events should be ordered by Id. Event at index {i} has Id {list[i].Id}, " +
+                    $"but event at index {i + 1} has Id {list[i + 1].Id}");
+            }
 
         }
 
@@ -244,6 +270,35 @@ namespace CalendarCodeTests
         [Fact]
         public void EventsMethod_Add_WithNullDetails()
         {
+            // Arrange
+            String dir = TestConstants.GetSolutionDir();
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
+            SQLiteConnection connection = Database.dbConnection;
+            Events events = new Events(connection);
+
+            int initialCount = events.List().Count;
+            DateTime startDateTime = new DateTime(2026, 5, 20, 9, 0, 0);
+            int categoryId = 2;
+            double duration = 45.0;
+
+            // Act - Add event with null Details
+            events.Add(startDateTime, categoryId, duration, null);
+
+            // Assert
+            List<Event> eventsList = events.List();
+            Assert.Equal(initialCount + 1, eventsList.Count);
+
+            // here we find the newly added event (should probably be last since ordered by Id, I think)
+            Event addedEvent = eventsList[eventsList.Count - 1];
+
+            // Verify all properties
+            Assert.Equal(startDateTime, addedEvent.StartDateTime);
+            Assert.Null(addedEvent.Details);  // Details should be null
+            Assert.Equal(duration, addedEvent.DurationInMinutes);
+            Assert.Equal(categoryId, addedEvent.Category);
         }
 
         // ========================================================================
