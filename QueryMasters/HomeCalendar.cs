@@ -203,7 +203,7 @@ namespace Calendar
             _categories = new Categories(Database.dbConnection, newDB);
 
             // create the _events course
-            _events = new Events(_);
+            _events = new Events(_c);
             _events.ReadFromFile(eventsXMLFile);
         }
 

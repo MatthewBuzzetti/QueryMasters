@@ -73,18 +73,7 @@ namespace Calendar
                     )";
                 cmd.ExecuteNonQuery();
             }
-
-            using (var cmd = new SQLiteCommand(_connection))
-            {
-                cmd.CommandText = @"CREATE TABLE IF NOT EXISTS events
-                                        (Id INTEGER PRIMARY KEY,
-                                        StartDateTime TEXT, DurationInMinutes REAL,
-                                        Details TEXT, CategoryId INTEGER references categories(Id))";
-            
-            cmd.ExecuteNonQuery();
         }
-    }
-
 
         private static void InsertDefaultCategoryTypes()
         {
