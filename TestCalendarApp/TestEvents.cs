@@ -121,6 +121,22 @@ namespace CalendarCodeTests
 
         public void EventsMethod_List_EmptyDatabaseReturnsEmptyList()
         {
+            // Arrange
+            String dir = TestConstants.GetSolutionDir();
+            String emptyDB = $"{dir}\\emptyEvents.db";
+
+            // Create a completely new database with no events
+            Database.newDatabase(emptyDB, insertDefaults: false);
+            SQLiteConnection connection = Database.dbConnection;
+            Events events = new Events(connection);
+
+            // Act
+            List<Event> list = events.List();
+
+            // Assert
+            Assert.NotNull(list);
+            Assert.Empty(list);
+            Assert.Equal(0, list.Count);
         }
 
         // ========================================================================
