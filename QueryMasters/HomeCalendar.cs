@@ -713,6 +713,10 @@ namespace Calendar
         /// </example>
         public List<CalendarItemsByCategory> GetCalendarItemsByCategory(DateTime? Start, DateTime? End, bool FilterFlag, int CategoryID)
         {
+
+            if (Start > End)
+                throw new ArgumentException("Start date cannot be later than End date");
+
             // -----------------------------------------------------------------------
             // Get all filtered items first (reuse existing method!)
             // -----------------------------------------------------------------------
