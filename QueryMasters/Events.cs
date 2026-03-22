@@ -224,7 +224,7 @@ namespace Calendar
         /// ]]>
         /// </code>
         /// </example>
-        public void Update(int id, DateTime startDateTime, float durationInMinutes, string details, int categoryId)
+        public void Update(int id, DateTime startDateTime, double durationInMinutes, string details, int categoryId)
         {
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
             cmd.CommandText =
