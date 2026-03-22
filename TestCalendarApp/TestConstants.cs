@@ -69,7 +69,7 @@ namespace CalendarCodeTests
         };
 
 
-        private static Event Event8 = new Event(8, new DateTime(2018, 1, 11, 10, 15, 0), 10, 60, "Sprint retrospective");
+        private static Event Event8 = new Event(8, new DateTime(2018, 1, 11, 10, 15, 0), 6, 60, "Sprint retrospective");
         private static CalendarItem CalendarItem8 = new CalendarItem
         {
             CategoryID = Event8.Category,
@@ -78,11 +78,11 @@ namespace CalendarCodeTests
             BusyTime = 40 
         };
 
-        private static Event Event9 = new Event(8, new DateTime(2019, 1, 11, 9, 30, 0), 10, 60, "training");
+        private static Event Event9 = new Event(8, new DateTime(2019, 1, 11, 9, 30, 0), 6, 60, "training");
         private static CalendarItem CalendarItem9 = new CalendarItem
         {
-            CategoryID = 10,
-            EventID = 8,
+            CategoryID = 6,
+            EventID = 9,
             DurationInMinutes = 60,
             BusyTime = 60
         };

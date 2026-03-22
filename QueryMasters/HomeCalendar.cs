@@ -577,7 +577,7 @@ namespace Calendar
             List<CalendarItem> filteredItems = GetCalendarItems(Start, End, FilterFlag, CategoryID);
 
             //new format
-            var groupedByMonth = filteredItems.GroupBy(item => item.StartDateTime.ToString("yyyy/MM"));
+            var groupedByMonth = filteredItems.GroupBy(item =>$"{item.StartDateTime.Year:D4}/{item.StartDateTime.Month:D2}");
 
             var summary = new List<CalendarItemsByMonth>();
 
