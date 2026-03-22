@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SQLite;
 using System.IO;
 using System.Linq;
@@ -205,7 +206,7 @@ namespace Calendar
             _categories = new Categories(Database.dbConnection, newDB);
 
             // create the _events course
-            _events = new Events(_);
+            _events = new Events(Database.dbConnection);
             _events.ReadFromFile(eventsXMLFile);
         }
 
@@ -598,9 +599,7 @@ namespace Calendar
 
                             CategoryId = reader.GetInt32(4),
                             CategoryName = reader.GetString(5),
-                            CategoryType = reader.GetSring(6),
-
-
+                            CategoryType = ParseType(reader.GetString(6)),
                         };
                         rawItems.Add(item);
                     }
@@ -642,6 +641,17 @@ namespace Calendar
             }
 
             return groupByMonth;
+        }
+
+        private Category.CategoryType ParseType(string type)
+        {
+            return type switch
+            {
+                "AllDayEvent" => Category.CategoryType.AllDayEvent,
+                "Holiday" => Category.CategoryType.Holiday,
+                "Availability" => Category.CategoryType.Availability,
+                _ => Category.CategoryType.Event
+            };
         }
 
         private class RawCalendarItem
