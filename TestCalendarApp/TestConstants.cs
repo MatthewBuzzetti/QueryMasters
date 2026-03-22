@@ -185,7 +185,7 @@ namespace CalendarCodeTests
 
 
         // LIST Events BY CATEGORY
-        public static int CalendarItemsByCategory_MaxRecords = 6;
+        public static int CalendarItemsByCategory_MaxRecords = 7;
         public static CalendarItemsByCategory CalendarItemsByCategory_FirstRecord = getCalendarItemsByCategoryCat11()[0];
         public static int CalendarItemsByCategory11 = 1;
         public static int CalendarItemsByCategory20 = 0;
