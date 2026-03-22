@@ -7,11 +7,19 @@ namespace QueryMasters
 {
     internal class Program
     {
+        private static HomeCalendar calendar; //Easy for save data when exit
+
         static void Main(string[] args)
         {
-            Menu();
+            try
+            {
+                Menu();
+            }
+            catch {
+                Console.WriteLine("Error in system, press any key to exit.");
+                Console.ReadKey();
+            }
         }
-
 
         static void Menu()
         {
@@ -32,7 +40,7 @@ namespace QueryMasters
                         Console.Clear();
                         Console.WriteLine("Getting All Calendar Items...");
                         var filter = FilterChoices();
-                        Thread.Sleep(2000);
+                        Thread.Sleep(500); //Fix : Lesser time for sleep
                         var result = calendar.GetCalendarItems(filter.startDate, filter.endDate, filter.filterFlag, filter.categoryID);
                         OrganizeTableInfo(result, filter.filterFlag, filter.categoryID);
                         break;
@@ -40,7 +48,7 @@ namespace QueryMasters
                     case "2":
                         Console.Clear();
                         Console.WriteLine("Getting Calendar Items by Month...");
-                        Thread.Sleep(2000);
+                        Thread.Sleep(500); //Fix : Lesser time for sleep
                         var monthFilter = FilterChoices();
                         var result2 = calendar.GetCalendarItemsByMonth(monthFilter.startDate, monthFilter.endDate, monthFilter.filterFlag, monthFilter.categoryID);
                         OrganizeTableInfo(result2, monthFilter.filterFlag, monthFilter.categoryID);
@@ -49,7 +57,7 @@ namespace QueryMasters
                     case "3":
                         Console.Clear();
                         Console.WriteLine("Getting Calendar Items by Category...");
-                        Thread.Sleep(2000);
+                        Thread.Sleep(500); //Fix : Lesser time for sleep
                         var categoryFilter = FilterChoices();
                         var result3 = calendar.GetCalendarItemsByCategory(categoryFilter.startDate, categoryFilter.endDate, categoryFilter.filterFlag, categoryFilter.categoryID);
                         OrganizeTableInfo(result3, categoryFilter.filterFlag, categoryFilter.categoryID);
@@ -60,7 +68,7 @@ namespace QueryMasters
                     case "4":
                         Console.Clear();
                         Console.WriteLine("Getting Calendar Items by Category and Month....");
-                        Thread.Sleep(2000);
+                        Thread.Sleep(500); //Fix : Lesser time for sleep
                         var monthCategoryFilter = FilterChoices();
                         var result4 = calendar.GetCalendarDictionaryByCategoryAndMonth(monthCategoryFilter.startDate, monthCategoryFilter.endDate, monthCategoryFilter.filterFlag, monthCategoryFilter.categoryID);
                         OrganizeTableInfo(result4, monthCategoryFilter.filterFlag, monthCategoryFilter.categoryID);
@@ -92,8 +100,9 @@ namespace QueryMasters
             menu.AppendLine("2. Calendar Items by Month");
             menu.AppendLine("3. Calendar Items by Category");
             menu.AppendLine("4. Calendar Items by Month And Category");
-            menu.AppendLine("5. Exit");
-            menu.Append("Choose an option (1-5): ");
+            menu.AppendLine("5. Save Data");
+            menu.AppendLine("6. Exit");
+            menu.Append("Choose an option (1-6): ");
 
             Console.Write(menu.ToString());
         }

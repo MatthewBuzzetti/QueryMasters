@@ -1,4 +1,5 @@
-﻿using System.Data.Common;
+﻿using System;
+using System.Data.Common;
 using System.Data.SQLite;
 
 // ============================================================================
@@ -314,6 +315,42 @@ namespace Calendar
             {
                 if (!Enum.IsDefined(typeof(Category.CategoryType), newType))
                     throw new ArgumentException("Invalid category type");
+
+                if (category == null) throw new ArgumentNullException(nameof(category), "object cannot be null");
+
+                using var checkCmd = new SQLiteCommand((SQLiteConnection)_connection);
+                checkCmd.CommandText = "SELECT COUNT(*) FROM categories WHERE Id = @id";
+                checkCmd.Parameters.AddWithValue("@id", id);
+
+                int exists = Convert.ToInt32(checkCmd.ExecuteScalar());
+                if (exists == 0)
+                {
+                    throw new Exception($"Cannot find category with id : {id}");
+                }
+
+                using var typeCmd = new SQLiteCommand((SQLiteConnection)_connection);
+                typeCmd.CommandText = "SELECT Id FROM categoryTypes WHERE Type = @typeName";
+                typeCmd.Parameters.AddWithValue("@typeName", newType.ToString());
+
+                object result = typeCmd.ExecuteScalar();
+                if (result == null)
+                {
+                    throw new Exception($"Cannot find type: {newType}");
+                }
+
+                int typeId = Convert.ToInt32(result);
+
+                using var updateCmd = new SQLiteCommand((SQLiteConnection)_connection);
+                updateCmd.CommandText = @"
+                    UPDATE categories 
+                    SET Description = @description, TypeId = @typeId 
+                    WHERE Id = @id";
+
+                updateCmd.Parameters.AddWithValue("@id", id);
+                updateCmd.Parameters.AddWithValue("@description", category.Description);
+                updateCmd.Parameters.AddWithValue("@typeId", typeId);
+
+                int rowsAffected = updateCmd.ExecuteNonQuery();
             }
 
             /// <summary>
