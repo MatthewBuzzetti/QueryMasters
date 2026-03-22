@@ -86,6 +86,11 @@ namespace Calendar
             public Categories(DbConnection con, bool created)
             {
                 _connection = con;
+                
+                if (created)
+                {
+                    SetCategoriesToDefaults();
+                }
             }
 
             // ====================================================================

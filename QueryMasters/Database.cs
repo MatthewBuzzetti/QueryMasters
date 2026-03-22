@@ -102,15 +102,15 @@ namespace Calendar
 
                 var defaults = new[]
                 {
-                            ("School", 1),
-                            ("Personal", 1),
-                            ("VideoGames", 1),
-                            ("Medical", 1),
-                            ("Sleep", 1),
-                            ("Vacation", 2),
-                            ("Travel days", 2),
-                            ("Canadian Holidays", 3),
-                            ("US Holidays", 3)
+                            ("School", 1),           // ID 1: Event
+                            ("Personal", 1),         // ID 2: Event
+                            ("Fun", 1),              // ID 3: Event
+                            ("Medical", 1),          // ID 4: Event
+                            ("Sleep", 1),            // ID 5: Event
+                            ("Work", 1),             // ID 6: Event - CHANGED from "Vacation"
+                            ("On call", 4),          // ID 7: Availability - CHANGED from "Travel days"
+                            ("Canadian Holidays", 3),// ID 8: Holiday
+                            ("Vacation", 3)          // ID 9: Holiday - MOVED from ID 6 to ID 9
                         };
 
                 foreach (var (description, typeId) in defaults)
@@ -150,7 +150,6 @@ namespace Calendar
         {
             if (_connection != null)
             {
-
                 _connection.Close();
                 _connection.Dispose();
                 _connection = null;
