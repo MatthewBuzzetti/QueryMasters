@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -590,35 +591,28 @@ namespace Calendar
         // ============================================================================
 
         /// <summary>
-        ///  Group all events by category ordering them by category name, then returns a list that contains the category
+        /// Retrieves calendar items grouped by category, with each group containing items sorted by date.
+        /// Data is retrieved from the database and organized by category description (alphabetically).
         /// </summary>
-        /// <param name="Start">The Start date of a calendar item. Can be Null</param>
-        /// <param name="End">The End date of a calendar item. Can be Null</param>
-        /// <param name="FilterFlag"> >if FilterFlag is true then <paramref name="CategoryID"/> is applied when using month to filter events. If False <paramref name="CategoryID"/> is ignored</param>
-        /// <param name="CategoryID">The ID that is applied to the category, otherwise used to filter calendar events based on the category and <paramref name="FilterFlag"/>. If <paramref name="FilterFlag"/> is set to false, then <paramref name="CategoryID"/> is not used in filtering </param>
-        /// <returns>The List (Summary) of Calendar items categories specified by the following filters if they are not null/empty: <paramref name="Start"/>, <paramref name="End"/>, <paramref name="FilterFlag"/>, and <paramref name="CategoryID"/></returns>
-        /// 
+        /// <param name="Start">The start date for filtering calendar items. Defaults to January 1, 1900 if null.</param>
+        /// <param name="End">The end date for filtering calendar items. Defaults to January 1, 2500 if null.</param>
+        /// <param name="FilterFlag">If true, only items matching <paramref name="CategoryID"/> are included. If false, all categories are returned.</param>
+        /// <param name="CategoryID">The category ID to filter by when <paramref name="FilterFlag"/> is true. Ignored when FilterFlag is false.</param>
+        /// <returns>
+        /// A list of <see cref="CalendarItemsByCategory"/> objects, each containing:
+        /// - Category: The category description
+        /// - Items: List of calendar items in that category (sorted by StartDateTime)
+        /// - TotalBusyTime: Total duration (excluding Availability events) for that category
+        /// The list is sorted alphabetically by category description.
+        /// </returns>
         /// <example>
+        /// <b>Example 1: Getting ALL calendar items grouped by category (no filters)</b>
         /// <code>
-        /// <![CDATA[ 
-        /// 
-        /// HomeCalendar calendar= new HomeCalendar("MyCalendar.txt");
-        /// 
-        /// //Getting summary of calendar event without a StartDate, End Date, Filter and CategoryID
-        /// List<Dictionary<string,object> normal = calendar.GetCalendarDictionaryByCategory(null, null, false, 0)
-        /// 
-        /// //Getting summary of calendar event with StartDate, End Date, Filter and CategoryID (No filter of CategoryID)
-        /// List<Dictionary<string,object> normal = calendar.GetCalendarDictionaryByMonth(2018/06/12, 2020/01/01, false, 0)
-        /// 
-        /// //Getting summary of calendar event with StartDate, End Date, Filter and CategoryID
-        /// List<Dictionary<string,object> normal = calendar.GetCalendarDictionaryByMonth(2018/06/12, 2020/01/01, true, 40 
-        /// 
-        /// <b>Example 1: Getting ALL calendar items grouped by category (no date filter, no category filter)</b>
-        /// 
-        ///
-        ///
-        /// HomeCalendar calendar = new HomeCalendar();
-        /// calendar.ReadFromFile(filename);
+        /// <![CDATA[
+        /// // Create calendar with database
+        /// string dbPath = "calendar.db";
+        /// string eventsPath = "events.xml";
+        /// HomeCalendar calendar = new HomeCalendar(dbPath, eventsPath, false);
         /// 
         /// // Get all items grouped by category
         /// List<CalendarItemsByCategory> categoryGroups = calendar.GetCalendarItemsByCategory(null, null, false, 0);
@@ -631,10 +625,7 @@ namespace Calendar
         ///     
         ///     foreach (var item in group.Items)
         ///     {
-        ///         Console.WriteLine(String.Format("  {0} {1,-25} {2,8}",
-        ///             item.StartDateTime.ToString("yyyy/MM/dd HH:mm"),
-        ///             item.ShortDescription,
-        ///             item.DurationInMinutes));
+        ///         Console.WriteLine($"  {item.StartDateTime:yyyy/MM/dd HH:mm} {item.ShortDescription,-25} {item.DurationInMinutes,8}");
         ///     }
         ///     Console.WriteLine();
         /// }
@@ -649,36 +640,46 @@ namespace Calendar
         /// 
         /// Category: Canadian Holidays
         /// Total Busy Time: 1440 minutes
-        ///   2020/01/01 00:00 New Year's             1440
+        ///   2020/01/01 00:00 New Year's                 1440
         /// 
         /// Category: Fun
         /// Total Busy Time: 40 minutes
-        ///   2018/01/10 10:00 App Dev Homework              40
-        /// 
-        /// Category: On call
-        /// Total Busy Time: 180 minutes
-        ///   2020/01/20 11:00 On call security             180
-        /// 
-        /// Category: Vacation
-        /// Total Busy Time: 2880 minutes
-        ///   2020/01/09 00:00 Honolulu                    1440
-        ///   2020/01/10 00:00 Honolulu                    1440
+        ///   2018/01/10 10:00 App Dev Homework             40
         /// 
         /// Category: Work
         /// Total Busy Time: 135 minutes
-        ///   2018/01/11 10:15 Sprint retrospective          60
-        ///   2018/01/11 19:30 staff meeting                 15
-        ///   2019/01/11 09:30 morning standup               60
+        ///   2018/01/11 10:15 Sprint retrospective         60
+        ///   2018/01/11 19:30 staff meeting                15
+        ///   2019/01/11 09:30 morning standup              60
         /// </code>
+        /// </example>
         /// 
-        /// <b>Example 2: Filtering by a specific category (FilterFlag = true)</b>
-        /// 
+        /// <example>
+        /// <b>Example 2: Filtering by date range</b>
         /// <code>
         /// <![CDATA[
-        /// HomeCalendar calendar = new HomeCalendar();
-        /// calendar.ReadFromFile(filename);
+        /// HomeCalendar calendar = new HomeCalendar(dbPath, eventsPath, false);
         /// 
-        /// // Get only items from category 9 (Vacation), grouped by category
+        /// // Get items from 2018 only, grouped by category
+        /// DateTime start = new DateTime(2018, 1, 1);
+        /// DateTime end = new DateTime(2018, 12, 31);
+        /// List<CalendarItemsByCategory> categoryGroups = calendar.GetCalendarItemsByCategory(start, end, false, 0);
+        /// 
+        /// foreach (var group in categoryGroups)
+        /// {
+        ///     Console.WriteLine($"Category: {group.Category}, Items: {group.Items.Count}, Total: {group.TotalBusyTime} min");
+        /// }
+        /// ]]>
+        /// </code>
+        /// </example>
+        /// 
+        /// <example>
+        /// <b>Example 3: Filtering by specific category</b>
+        /// <code>
+        /// <![CDATA[
+        /// HomeCalendar calendar = new HomeCalendar(dbPath, eventsPath, false);
+        /// 
+        /// // Get only items from category 9 (e.g., Vacation)
         /// List<CalendarItemsByCategory> categoryGroups = calendar.GetCalendarItemsByCategory(null, null, true, 9);
         /// 
         /// foreach (var group in categoryGroups)
@@ -688,10 +689,7 @@ namespace Calendar
         ///     
         ///     foreach (var item in group.Items)
         ///     {
-        ///         Console.WriteLine(String.Format("  {0} {1,-25} {2,8}",
-        ///             item.StartDateTime.ToString("yyyy/MM/dd HH:mm"),
-        ///             item.ShortDescription,
-        ///             item.DurationInMinutes));
+        ///         Console.WriteLine($"  {item.StartDateTime:yyyy/MM/dd HH:mm} {item.ShortDescription,-25} {item.DurationInMinutes,8}");
         ///     }
         /// }
         /// ]]>
@@ -701,50 +699,71 @@ namespace Calendar
         /// <code>
         /// Category: Vacation
         /// Total Busy Time: 2880 minutes
-        ///   2020/01/09 00:00 Honolulu            1440
-        ///   2020/01/10 00:00 Honolulu            1440
-        /// </code>
-        /// 
-        /// 
-        /// 
-        /// ]]>
+        ///   2020/01/09 00:00 Honolulu                    1440
+        ///   2020/01/10 00:00 Honolulu                    1440
         /// </code>
         /// </example>
+        /// 
+        /// <remarks>
+        /// This method retrieves events from the database and groups them by category.
+        /// - Running BusyTime totals are calculated per category (resets for each new category)
+        /// - Availability events are excluded from busy time calculations
+        /// - Categories are sorted alphabetically by description
+        /// - Items within each category are sorted by StartDateTime
+        /// </remarks>
+      
         public List<CalendarItemsByCategory> GetCalendarItemsByCategory(DateTime? Start, DateTime? End, bool FilterFlag, int CategoryID)
         {
+
+            if (Start > End)
+                throw new ArgumentException("Start date cannot be later than End date");
+
             // -----------------------------------------------------------------------
-            // get all items first
+            // Get all filtered items first (reuse existing method!)
             // -----------------------------------------------------------------------
             List<CalendarItem> filteredItems = GetCalendarItems(Start, End, FilterFlag, CategoryID);
 
             // -----------------------------------------------------------------------
             // Group by Category
             // -----------------------------------------------------------------------
-            var GroupedByCategory = filteredItems.GroupBy(c => c.Category);
+            var groupedByCategory = filteredItems.GroupBy(c => c.Category);
 
             // -----------------------------------------------------------------------
-            // create new list
+            // Create summary list
             // -----------------------------------------------------------------------
             var summary = new List<CalendarItemsByCategory>();
-            foreach (var CategoryGroup in GroupedByCategory.OrderBy(g => g.Key))
-            {
-                // calculate totalBusyTime for this category, and create list of items
-                double total = 0;
-                var items = new List<CalendarItem>();
-                foreach (var item in CategoryGroup)
-                {
-                    if (item.CategoryType != Category.CategoryType.Availability)
-                        total = total + item.DurationInMinutes;
 
-                    items.Add(item);
+            foreach (var categoryGroup in groupedByCategory.OrderBy(g => g.Key))
+            {
+                string categoryDescription = categoryGroup.Key;  // Get category name
+                double runningBusyTime = 0;
+                List<CalendarItem> items = new List<CalendarItem>();
+
+                foreach (var e in categoryGroup.OrderBy(q => q.StartDateTime))
+                {
+                    // Accumulate busy time (excluding Availability)
+                    if (e.CategoryType != Category.CategoryType.Availability)
+                        runningBusyTime += e.DurationInMinutes;
+
+                    // Add the item with updated running total for each category
+                    items.Add(new CalendarItem
+                    {
+                        CategoryID = e.CategoryID,
+                        EventID = e.EventID,
+                        ShortDescription = e.ShortDescription,
+                        StartDateTime = e.StartDateTime,
+                        DurationInMinutes = e.DurationInMinutes,
+                        Category = e.Category,
+                        BusyTime = runningBusyTime,  // calcualte running total within each category
+                        CategoryType = e.CategoryType
+                    });
                 }
 
-                // Add new CalendarItemsByCategory to our list
                 summary.Add(new CalendarItemsByCategory
                 {
-                    Category = CategoryGroup.Key,
+                    Category = categoryDescription,
                     Items = items,
-                    TotalBusyTime = total
+                    TotalBusyTime = runningBusyTime
                 });
             }
 
