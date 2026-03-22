@@ -153,7 +153,7 @@ namespace CalendarCodeTests
             var eventsByMonth = new SortedDictionary<string, List<Event>>();
             foreach (var evt in filteredEvents)
             {
-                string monthKey = evt.StartDateTime.ToString("yyyy/MM");
+                string monthKey = evt.StartDateTime.ToString("yyyy'/'MM");
                 if (!eventsByMonth.ContainsKey(monthKey))
                     eventsByMonth[monthKey] = new List<Event>();
                 eventsByMonth[monthKey].Add(evt);
@@ -193,6 +193,15 @@ namespace CalendarCodeTests
             Assert.Equal(expectedList.Count, byMonthDictionary.Count);
             for (int i = 0; i < expectedList.Count; i++)
             {
+                _output.WriteLine($"\n--- Comparing record {i} ---");
+                _output.WriteLine("EXPECTED keys:");
+                foreach (var kvp in expectedList[i])
+                    _output.WriteLine($"  [{kvp.Key}] = {kvp.Value} (type: {kvp.Value?.GetType().Name})");
+
+                _output.WriteLine("ACTUAL keys:");
+                foreach (var kvp in byMonthDictionary[i])
+                    _output.WriteLine($"  [{kvp.Key}] = {kvp.Value} (type: {kvp.Value?.GetType().Name})");
+
                 Assert.True(TestHomeCalendar_GetCalendarDictionaryByCategoryAndMonth.DictionariesAreEqual(expectedList[i], byMonthDictionary[i]));
             }
         }
