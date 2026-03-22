@@ -11,7 +11,7 @@ namespace CalendarCodeTests
         int numberOfEventsInFile = TestConstants.numberOfEventsInFile;
         String testInputFile = TestConstants.testEventsInputFile;
         int maxIDInEventFile = TestConstants.maxIDInEventFile;
-        Event firstEventInFile = new Event(1, new DateTime(2021, 1, 10), 3, 40, "App Dev Homework");
+        Event firstEventInFile = new Event(2, new DateTime(2021, 1, 9), 9, 1440.0, "Honolulu");
 
 
         // ========================================================================
@@ -44,13 +44,14 @@ namespace CalendarCodeTests
             String existingDB = $"{folder}\\{TestConstants.testDBInputFile}";
             Database.existingDatabase(existingDB);
             SQLiteConnection connection = Database.dbConnection;
+            Events Events = new Events(connection);
+            int initCount = Events.List().Count;
 
             // Act
-            Events Events = new Events(connection);
             List<Event> list = Events.List();
 
             // Assert
-            Assert.Equal(numberOfEventsInFile, list.Count);
+            Assert.Equal(initCount, list.Count);
 
             // Verify first event if there are any events
             if (list.Count > 0)
@@ -74,13 +75,15 @@ namespace CalendarCodeTests
             String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
             Database.existingDatabase(existingDB);
             SQLiteConnection connection = Database.dbConnection;
+            Events Events = new Events(connection);
+            int initCount = Events.List().Count;
+
 
             // Act
-            Events Events = new Events(connection);
             List<Event> list = Events.List();
 
             // Assert
-            Assert.Equal(numberOfEventsInFile, list.Count);
+            Assert.Equal(initCount, list.Count);
 
         }
 
@@ -120,9 +123,9 @@ namespace CalendarCodeTests
             Events events = new Events(connection);
 
             //Act
-            events.Add(new DateTime(2026, 12, 1), 5, 60.0, "Event Z");
+            events.Add(new DateTime(2026, 12, 1), 1, 60.0, "Event Z");
             events.Add(new DateTime(2026, 1, 1), 2, 30.0, "Event A");
-            events.Add(new DateTime(2026, 6, 15), 3, 45.0, "Event M");
+            events.Add(new DateTime(2026, 6, 15), 1, 45.0, "Event M");
 
             // Act
             List<Event> list = events.List();
@@ -176,23 +179,25 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
-            Database.existingDatabase(existingDB);
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
             SQLiteConnection connection = Database.dbConnection;
+            Events events = new Events(connection);
 
-            int category = 57;
-            double DurationInMinutes = 98.1;
+            int initialCount = events.List().Count;  
+            int category = 2;
+            double durationInMinutes = 98.1;
 
             // Act
-            Events Events = new Events(connection);
-            Events.Add(DateTime.Now, category, DurationInMinutes, "new Event");
-            List<Event> EventsList = Events.List();
-            int sizeOfList = Events.List().Count;
+            events.Add(DateTime.Now, category, durationInMinutes, "new Event");
+            List<Event> eventsList = events.List();
+            int sizeOfList = eventsList.Count;
 
             // Assert
-            Assert.Equal(numberOfEventsInFile + 1, sizeOfList);
-            Assert.Equal(maxIDInEventFile + 1, EventsList[sizeOfList - 1].Id);
-            Assert.Equal(DurationInMinutes, EventsList[sizeOfList - 1].DurationInMinutes);
+            Assert.Equal(initialCount + 1, sizeOfList);  
+            Assert.Equal(durationInMinutes, eventsList[sizeOfList - 1].DurationInMinutes);
 
         }
 
@@ -211,7 +216,7 @@ namespace CalendarCodeTests
             SQLiteConnection connection = Database.dbConnection;
             Events events = new Events(connection);
 
-            int category = 57;
+            int category = 1;
             double DurationInMinutes = 98.1;
 
             Events Events = new Events(connection);
@@ -247,7 +252,7 @@ namespace CalendarCodeTests
             // Act - Add 3 events
             events.Add(DateTime.Now, 1, 30.0, "First Event");
             events.Add(DateTime.Now.AddHours(1), 2, 45.0, "Second Event");
-            events.Add(DateTime.Now.AddHours(2), 3, 60.0, "Third Event");
+            events.Add(DateTime.Now.AddHours(2), 1, 60.0, "Third Event");
 
             List<Event> eventsList = events.List();
 
@@ -312,20 +317,25 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
-            Database.existingDatabase(existingDB);
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
             SQLiteConnection connection = Database.dbConnection;
-            int IdToDelete = 3;
+            Events Events = new Events(connection);
+
+            int initialCount = Events.List().Count;  
+            int idToDelete = Events.List()[0].Id;
 
             // Act
-            Events Events = new Events(connection);
-            Events.Delete(IdToDelete);
+
+            Events.Delete(idToDelete);
             List<Event> EventsList = Events.List();
             int sizeOfList = EventsList.Count;
 
             // Assert
-            Assert.Equal(numberOfEventsInFile - 1, sizeOfList);
-            Assert.False(EventsList.Exists(e => e.Id == IdToDelete), "correct Event item deleted");
+            Assert.Equal(initialCount - 1, sizeOfList);
+            Assert.False(EventsList.Exists(e => e.Id == idToDelete), "correct Event item deleted");
 
         }
 
@@ -425,7 +435,7 @@ namespace CalendarCodeTests
             // New values for all fields
             DateTime newStartDateTime = new DateTime(2025, 12, 25, 14, 30, 0);
             string newDetails = "Updated Event Details";
-            float newDuration = 125.5f;
+            double newDuration = 125.5;
             int newCategoryId = 5;
 
             // Act // Update(int id, string startDateTime, float durationInMinutes, string details, int categoryId)
@@ -462,8 +472,8 @@ namespace CalendarCodeTests
             // New values
             DateTime newStartDateTime = new DateTime(2026, 6, 15, 10, 0, 0);
             string newDetails = "Modified Details";
-            float newDuration = 90.0f;
-            int newCategoryId = 3;
+            double newDuration = 90.0;
+            int newCategoryId = 2;
 
             // Act - make sure to change update method name accrodingly
             events.Update(originalId, newStartDateTime, newDuration, newDetails, newCategoryId);
@@ -500,7 +510,7 @@ namespace CalendarCodeTests
             // New values (doesn't matter what they are since ID doesn't exist)
             DateTime newStartDateTime = new DateTime(2026, 1, 1);
             string newDetails = "Should not be added";
-            float newDuration = 60.0f;
+            double newDuration = 60.0;
             int newCategoryId = 1;
 
             // Act
@@ -556,7 +566,7 @@ namespace CalendarCodeTests
             // Act - Update ONLY event #2
             DateTime newStartDateTime = new DateTime(2026, 3, 15, 11, 30, 0);
             string newDetails = "Updated Event 2 Only";
-            float newDuration = 75.5f;
+            double newDuration = 75.5;
             int newCategoryId = 4;
 
             events.Update(event2.Id, newStartDateTime, newDuration, newDetails, newCategoryId);

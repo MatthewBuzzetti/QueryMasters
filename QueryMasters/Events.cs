@@ -108,6 +108,7 @@ namespace Calendar
         /// </example>
         public void Add(DateTime date, int category, Double duration, String details)
         {
+
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
             cmd.CommandText = @"INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) 
                         VALUES (@StartDateTime, @CategoryId, @DurationInMinutes, @Details)";
@@ -192,7 +193,7 @@ namespace Calendar
             {
                 int id = reader.GetInt32(0);
                 string dateTimeString = reader.GetString(1);
-                string details = reader.IsDBNull(2) ? string.Empty : reader.GetString(2);
+                string details = reader.IsDBNull(2) ? null : reader.GetString(2);
                 double duration = reader.GetDouble(3);
                 int categoryId = reader.GetInt32(4);
 
@@ -223,7 +224,7 @@ namespace Calendar
         /// ]]>
         /// </code>
         /// </example>
-        public void Update(int id, string startDateTime, float durationInMinutes, string details, int categoryId)
+        public void Update(int id, DateTime startDateTime, double durationInMinutes, string details, int categoryId)
         {
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
             cmd.CommandText =
@@ -243,44 +244,7 @@ namespace Calendar
         }
 
 
-        /// <summary>
-        /// Adds a new event object into the database
-        /// </summary>
-        /// 
-        /// <param name="newEvent">An Event object</param>
-        /// 
-        /// <example>
-        /// <code>
-        /// <![CDATA[
-        /// Events events = new Events(conn);
-        /// Event presentation = new Event(5, new DateTime(2024, 5, 20), 1, 120, "Annual Presentation");
-        /// events.AddEventToDatabase(presentation);
-        /// ]]>
-        /// </code>
-        /// </example>
-        public void AddEventToDatabase(Event newEvent)
-        {
-            //string connection = "_";
-
-            var connection = new SQLiteConnection("Data Source=calendar.db;Version=3;");
-
-            connection.Open();
-
-            var command = connection.CreateCommand();
-            command.CommandText = @" 
-                INSERT INTO Events
-                (Id, StartDateTime, CategoryId, DurationInMinutes, Details)
-                VALUES
-                (@Id, @StartDateTime, @CategoryId, @DurationInMinutes, @Details)";
-
-            command.Parameters.AddWithValue("@Id", newEvent.Id);
-            command.Parameters.AddWithValue("@StartDateTime", newEvent.StartDateTime.ToString("yyyy-MM-dd HH:mm:ss"));
-            command.Parameters.AddWithValue("@CategoryId", newEvent.Category);
-            command.Parameters.AddWithValue("@DurationInMinutes", newEvent.DurationInMinutes);
-            command.Parameters.AddWithValue("@Details", newEvent.Details ?? "");
-            command.ExecuteNonQuery();
-            connection.Close();
-        }
+      
     }
 }
 
