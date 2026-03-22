@@ -22,7 +22,7 @@ namespace CalendarCodeTests
             // Arrange
             string folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_items.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
             List<Event> listEvents = homeCalendar.events.List();
@@ -50,7 +50,7 @@ namespace CalendarCodeTests
             // Arrange
             string folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_items.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
 
@@ -77,7 +77,7 @@ namespace CalendarCodeTests
             // Arrange
             string folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_items.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
             int filterCategory = 2;
@@ -108,7 +108,7 @@ namespace CalendarCodeTests
             // Arrange
             string folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_items.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
             List<Event> listEvents = TestConstants.filteredbyYear2018();
@@ -138,7 +138,7 @@ namespace CalendarCodeTests
             // Arrange
             string folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_items.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
             List<Event> listEvents = TestConstants.filteredbyCat2();
@@ -161,7 +161,7 @@ namespace CalendarCodeTests
             // Arrange
             string folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_items.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
             List<Event> listEvents = TestConstants.filteredbyYear2018AndCategory3();
