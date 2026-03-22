@@ -245,69 +245,76 @@ namespace Calendar
             /// </example>
             public void Delete(int id)
             {
-                using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
-                cmd.CommandText = 
-                @"
-                    DELETE FROM events WHERE CategoryId = @id;
-                    DELETE FROM categories WHERE Id = @id;
-                ";
-
-                cmd.Parameters.AddWithValue("@id", id);
-                cmd.ExecuteNonQuery();
-            }
-
-        // ====================================================================
-        // Return list of Events
-        // Note:  make new copy of list, so user cannot modify what is part of
-        //        this instance
-        // ====================================================================
-
-        /// <summary>
-        /// Returns a list of all events stored in the database, sorted by Id.
-        /// </summary>
-        /// <returns>A list of Event objects.</returns>
-        /// <example>
-        /// <code>
-        /// <![CDATA[
-        /// Events events = new Events(conn, false);
-        /// List<Event> allEvents = events.List();
-        /// 
-        /// foreach (Event evt in allEvents)
-        /// {
-        ///     Console.WriteLine($"Event {evt.Id}: {evt.Details} at {evt.StartDateTime}");
-        /// }
-        /// ]]>
-        /// </code>
-        /// </example>
-        public List<Category> List()
-            {
-                List<Category> list = new List<Category>();
-
-                using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
-                cmd.CommandText = @"
-                SELECT c.Id, c.Description, ct.Type AS TypeName
-                FROM categories c
-                JOIN categoryTypes ct ON c.TypeId = ct.Id";
-
-                using var reader = cmd.ExecuteReader();
-                while (reader.Read())
+                // First, check if any events are attached to this category
+                using var checkCmd = new SQLiteCommand((SQLiteConnection)_connection);
+                checkCmd.CommandText = "SELECT COUNT(*) FROM events WHERE CategoryId = @id";
+                checkCmd.Parameters.AddWithValue("@id", id);
+                
+                int eventCount = Convert.ToInt32(checkCmd.ExecuteScalar());
+                if (eventCount > 0)
                 {
-                    int id = reader.GetInt32(0);
-                    string desc = reader.GetString(1);
-                    string typeName = reader.GetString(2);
-
-                    Category.CategoryType type = typeName switch
-                    {
-                        "AllDayEvent" => Category.CategoryType.AllDayEvent,
-                        "Holiday" => Category.CategoryType.Holiday,
-                        "Availability" => Category.CategoryType.Availability,
-                        _ => Category.CategoryType.Event
-                    };
-
-                    list.Add(new Category(id, desc, type));
+                    throw new InvalidOperationException($"Cannot delete category with Id '{id}' because there are {eventCount} event(s) attached to it.");
                 }
 
-                return list;
+                // If no events are attached, proceed with deleting the category
+                using var deleteCmd = new SQLiteCommand((SQLiteConnection)_connection);
+                deleteCmd.CommandText = "DELETE FROM categories WHERE Id = @id";
+                deleteCmd.Parameters.AddWithValue("@id", id);
+                deleteCmd.ExecuteNonQuery();
+            }
+
+            // ====================================================================
+            // Return list of Events
+            // Note:  make new copy of list, so user cannot modify what is part of
+            //        this instance
+            // ====================================================================
+
+            /// <summary>
+            /// Returns a list of all events stored in the database, sorted by Id.
+            /// </summary>
+            /// <returns>A list of Event objects.</returns>
+            /// <example>
+            /// <code>
+            /// <![CDATA[
+            /// Events events = new Events(conn, false);
+            /// List<Event> allEvents = events.List();
+            /// 
+            /// foreach (Event evt in allEvents)
+            /// {
+            ///     Console.WriteLine($"Event {evt.Id}: {evt.Details} at {evt.StartDateTime}");
+            /// }
+            /// ]]>
+            /// </code>
+            /// </example>
+            public List<Category> List()
+                {
+                    List<Category> list = new List<Category>();
+
+                    using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+                    cmd.CommandText = @"
+                    SELECT c.Id, c.Description, ct.Type AS TypeName
+                    FROM categories c
+                    JOIN categoryTypes ct ON c.TypeId = ct.Id";
+
+                    using var reader = cmd.ExecuteReader();
+                    while (reader.Read())
+                    {
+                        int id = reader.GetInt32(0);
+                        string desc = reader.GetString(1);
+                        string typeName = reader.GetString(2);
+
+                        Category.CategoryType type = typeName switch
+                        {
+                            "AllDayEvent" => Category.CategoryType.AllDayEvent,
+                            "Holiday" => Category.CategoryType.Holiday,
+                            "Availability" => Category.CategoryType.Availability,
+                            _ => Category.CategoryType.Event
+                        };
+
+                        list.Add(new Category(id, desc, type));
+                    }
+
+                    return list;
             }
 
             public void Update(int id, Category category, Category.CategoryType newType)
@@ -316,25 +323,6 @@ namespace Calendar
                     throw new ArgumentException("Invalid category type");
             }
 
-            /// <summary>
-            /// Loads the information from the database.
-            /// </summary>
-            /// <param name="con">
-            /// The connection to the database.
-            /// </param>
-            /// <example>
-            /// <code>
-            /// <![CDATA[
-            ///   
-            /// _connection = con;
-            /// _LoadFromDatabase(_connection);
-            /// 
-            /// 
-            /// ]]>
-            /// </code>
-            /// </example>
-            private void _LoadFromDatabase(DbConnection con) { }
-            
             /// <summary>
             /// Resets all the categories to default.
             /// </summary>
@@ -346,6 +334,8 @@ namespace Calendar
             /// Categories categories = new Categories(conn, true);
             /// List<Category> originalList = categories.List();
             /// 
+            /// SetCategoryTypesToDefaults();
+            /// 
             /// categories.Add("Another one ", Category.CategoryType.Event);
             /// 
             /// categories.SetCategoriesToDefaults();
@@ -353,45 +343,59 @@ namespace Calendar
             /// ]]>
             /// </code>
             /// </example>
+            /// <summary>
+            /// Resets the categories table to the default set of categories.
+            /// Also resets categoryTypes to ensure consistency.
+            /// </summary>
             public void SetCategoriesToDefaults()
-            {
-                // Delete all current categories
-                using var deleteCmd = new SQLiteCommand((SQLiteConnection)_connection);
-                deleteCmd.CommandText = "DELETE FROM categories";
-                deleteCmd.ExecuteNonQuery();
-
-                // Reset auto-increment
-                using var seqCmd = new SQLiteCommand((SQLiteConnection)_connection);
-                seqCmd.CommandText = "DELETE FROM sqlite_sequence WHERE name='categories'";
-                seqCmd.ExecuteNonQuery();
-
-                // Insert default categories directly
-                using var insertCmd = new SQLiteCommand((SQLiteConnection)_connection);
-                insertCmd.CommandText = "INSERT INTO categories (Description, TypeId) VALUES (@description, @typeId)";
-                insertCmd.Parameters.Add("@description", System.Data.DbType.String);
-                insertCmd.Parameters.Add("@typeId", System.Data.DbType.Int32);
-
-                // Same defaults as Database.InsertDefaultCategories()
-                var defaults = new[]
                 {
-                    ("School", 1),
-                    ("Personal", 1),
-                    ("VideoGames", 1),
-                    ("Medical", 1),
-                    ("Sleep", 1),
-                    ("Vacation", 2),
-                    ("Travel days", 2),
-                    ("Canadian Holidays", 3),
-                    ("US Holidays", 3)
-                };
+                    using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
 
-                foreach (var (description, typeId) in defaults)
-                {
-                    insertCmd.Parameters["@description"].Value = description;
-                    insertCmd.Parameters["@typeId"].Value = typeId;
-                    insertCmd.ExecuteNonQuery();
+                    // Clear existing categories
+                    cmd.CommandText = "DELETE FROM categories";
+                    cmd.ExecuteNonQuery();
+
+                    // Reset auto-increment counter
+                    cmd.CommandText = "DELETE FROM sqlite_sequence WHERE name='categories'";
+                    cmd.ExecuteNonQuery();
+
+                    // Reset category types first
+                    SetCategoryTypesToDefaults();
+
+                    // Add default categories
+                    Add("School", Category.CategoryType.Event);
+                    Add("Personal", Category.CategoryType.Event);
+                    Add("VideoGames", Category.CategoryType.Event);
+                    Add("Medical", Category.CategoryType.Event);
+                    Add("Sleep", Category.CategoryType.Event);
+                    Add("Vacation", Category.CategoryType.Event);
+                    Add("Travel days", Category.CategoryType.AllDayEvent);
+                    Add("Canadian Holidays", Category.CategoryType.Holiday);
+                    Add("US Holidays", Category.CategoryType.Holiday);
                 }
 
+
+            /// <summary>
+            /// Resets the categoryTypes table to contain all enum values. (helper method for SetCategoriesToDefaults)
+            /// </summary>
+            private void SetCategoryTypesToDefaults()
+            {
+                using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+
+                // Clear existing category types
+                cmd.CommandText = "DELETE FROM categoryTypes";
+                cmd.ExecuteNonQuery();
+
+                // Insert all category types from enum
+                foreach (Category.CategoryType type in Enum.GetValues<Category.CategoryType>())
+                {
+                    cmd.CommandText = "INSERT INTO categoryTypes (Id, Type) VALUES (@id, @type)";
+                    cmd.Parameters.Clear();
+                    cmd.Parameters.AddWithValue("@id", (int)type);
+                    cmd.Parameters.AddWithValue("@type", type.ToString());
+                    cmd.ExecuteNonQuery();
+                }
             }
+
         }
-    }
+}

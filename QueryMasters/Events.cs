@@ -1,7 +1,14 @@
-﻿using System.Data.Common;
-using System.Data.SQLite;
-using System.Globalization;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.IO;
 using System.Xml;
+using System.Globalization;
+using System.Data.SQLite;
+using System.Data.Common;
+
 // ============================================================================
 // (c) Sandy Bultena 2018
 // * Released under the GNU General Public License
@@ -17,10 +24,36 @@ namespace Calendar
     // ====================================================================
 
     /// <summary>
-    /// Represents a collection of calendar events that can be managed in memory and persisted to or loaded from a file.
+    /// Represents a collection of calendar events that are managed and persisted using an SQLite database.
     /// </summary>
-    /// <remarks>The class contains info about the most recently used file and directory, which can be accessed via the FileName and DirName properties.
+    /// 
+    /// <remarks>
+    /// The class relies on a database connection to interact with the underlying database. 
+    /// It provides functionality to add, delete, update, and retrieve lists of events.
     /// </remarks>
+    /// 
+    /// <example>
+    /// <code>
+    /// <![CDATA[
+    /// 
+    /// // Initialize with an open database connection
+    /// Events events = new Events(conn);
+    /// 
+    /// // Add a new event
+    /// events.Add(DateTime.Now, 1, 60, "Team Sync");
+    /// 
+    /// // Retrieve stored events
+    /// List<Event> allEvents = events.List();
+    /// 
+    /// // Print all retrieved events
+    /// foreach (Event evt in allEvents)
+    /// {
+    ///     Console.WriteLine($"Event {evt.Id}: {evt.Details} at {evt.StartDateTime}");
+    /// }
+    /// 
+    /// ]]>
+    /// </code>
+    /// </example>
     public class Events
     {
         private static String DefaultFileName = "calendar.txt";
@@ -57,187 +90,9 @@ namespace Calendar
             _connection = con;
         }
 
-
-        /// <summary>
-        /// Method that connects to the database and retreives all the events
-        /// </summary>
-        /// <param name="con"></param>
-        private void _LoadFromDatabase(DbConnection con)    // ***  LOAD THE EVENTS FROM THE DATABASE  ***
-        {
-
-        }
-
-        /// ====================== ====================== ======================
-
-
-
-        // ====================================================================
-        // Properties
-        // ==================================================
-        //
-        //
-        // ==================
-
-        /// <summary>
-        /// Gets the filename of the events file.
-        /// </summary>
-        /// <value>The filename or null.</value>
-        public String FileName { get { return _FileName; } }
-
-        /// <summary>
-        /// Gets the directory path where the events file is located 
-        /// Returns null if no files been loaded or saved.
-        /// </summary>
-        /// <value>The directory path or null.</value>
-        public String DirName { get { return _DirName; } }
-
-        // ====================================================================
-        // populate categories from a file
-        // if filepath is not specified, read/save in AppData file
-        // Throws System.IO.FileNotFoundException if file does not exist
-        // Throws System.Exception if cannot read the file correctly (parsing XML)
-        // ====================================================================
-
-        /// <summary>
-        /// Reads event categories from the specified file and replaces the current set of events.
-        /// </summary>
-        /// <remarks>Reading from a file clears all existing events before loading new ones. If the file
-        /// does not exist, a FileNotFoundException is thrown. If the file cannot be read or is not in the expected XML
-        /// format, an exception is thrown.</remarks>
-        /// <param name="filepath">The path to the file to read event categories from. If null or not specified, the method reads from the
-        /// default application data file.</param>
-        ///  /// <exception cref="FileNotFoundException">Thrown when the specified file does not exist.</exception>
-        /// <exception cref="Exception">
-        /// Thrown when the file cannot be read or contains invalid format.
-        /// </exception>
-        /// <example>
-        /// <code>
-        /// <![CDATA[
-        /// Events events = new Events();
-        /// 
-        /// try
-        /// {
-        ///     // Load events from file
-        ///     events.ReadFromFile(@"C:\MyCalendars\work_events.evts");
-        ///     
-        ///     Console.WriteLine($"Loaded {events.List().Count} events");
-        ///     Console.WriteLine($"From: {events.DirName}\{events.FileName}");
-        /// }
-        /// catch (FileNotFoundException)
-        /// {
-        ///     Console.WriteLine("Events file not found");
-        /// }
-        /// catch (Exception ex)
-        /// {
-        ///     Console.WriteLine($"Error reading events: {ex.Message}");
-        /// }
-        /// ]]>
-        /// </code>
-        /// </example>
-        public void ReadFromFile(String filepath = null)
-        {
-
-            // ---------------------------------------------------------------
-            // reading from file resets all the current Events,
-            // so clear out any old definitions
-            // ---------------------------------------------------------------
-            _Events.Clear();
-
-            // ---------------------------------------------------------------
-            // reset default dir/filename to null 
-            // ... filepath may not be valid, 
-            // ---------------------------------------------------------------
-            _DirName = null;
-            _FileName = null;
-
-            // ---------------------------------------------------------------
-            // get filepath name (throws exception if it doesn't exist)
-            // ---------------------------------------------------------------
-            filepath = CalendarFiles.VerifyReadFromFileName(filepath, DefaultFileName);
-
-            // ---------------------------------------------------------------
-            // read the Events from the xml file
-            // ---------------------------------------------------------------
-            _ReadXMLFile(filepath);
-
-            // ----------------------------------------------------------------
-            // save filename info for later use?
-            // ----------------------------------------------------------------
-            _DirName = Path.GetDirectoryName(filepath);
-            _FileName = Path.GetFileName(filepath);
-
-        }
-
-        // ====================================================================
-        // save to a file
-        // if filepath is not specified, read/save in AppData file
-        // ====================================================================
-
-        /// <summary>
-        /// Saves the current calendar data to a file in XML format.
-        /// </summary>
-        /// <remarks>If the specified file path is null and no previous file information is available, the
-        /// method uses a default file name and location.
-        /// </remarks>
-        /// <param name="filepath">The path to the file where the data will be saved. If null, the method saves to the default location.</param>
-        /// /// <exception cref="Exception">
-        /// Thrown when the directory does not exist, the file cannot be written, or the file is read-only.
-        /// </exception>
-        /// <example>
-        /// <code>
-        /// <![CDATA[
-        /// Events events = new Events();
-        /// 
-        /// events.Add(new DateTime(2024, 2, 10, 9, 0, 0), 1, 60, "Meeting");
-        /// events.Add(new DateTime(2024, 2, 10, 14, 30, 0), 2, 120, "Presentation");
-        /// events.Add(new DateTime(2024, 2, 15, 10, 0, 0), 4, 30, "Dentist appointment");
-        /// 
-        ///  events.SaveToFile(FilePath);
-        /// Console.WriteLine("Events saved successfully");
-        /// ]]>
-        /// </code>
-        /// </example>
-        public void SaveToFile(String filepath = null)
-        {
-            // ---------------------------------------------------------------
-            // if file path not specified, set to last read file
-            // ---------------------------------------------------------------
-            if (filepath == null && DirName != null && FileName != null)
-            {
-                filepath = DirName + "\\" + FileName;
-            }
-
-            // ---------------------------------------------------------------
-            // just in case filepath doesn't exist, reset path info
-            // ---------------------------------------------------------------
-            _DirName = null;
-            _FileName = null;
-
-            // ---------------------------------------------------------------
-            // get filepath name (throws exception if it doesn't exist)
-            // ---------------------------------------------------------------
-            filepath = CalendarFiles.VerifyWriteToFileName(filepath, DefaultFileName);
-
-            // ---------------------------------------------------------------
-            // save as XML
-            // ---------------------------------------------------------------
-            _WriteXMLFile(filepath);
-
-            // ----------------------------------------------------------------
-            // save filename info for later use
-            // ----------------------------------------------------------------
-            _DirName = Path.GetDirectoryName(filepath);
-            _FileName = Path.GetFileName(filepath);
-        }
-
         // ====================================================================
         // Add Event
         // ====================================================================
-
-        private void Add(Event exp)
-        {
-            _Events.Add(exp);
-        }
 
         /// <summary>
         /// Adds a new event to the collection with the specified date, category, duration, and details.
@@ -251,7 +106,7 @@ namespace Calendar
         /// <example>
         /// <code>
         /// <![CDATA[
-        /// Events events = new Events();
+        /// Events events = new Events(conn);
         /// 
         /// events.Add(new DateTime(2024, 2, 10, 9, 0, 0), 1, 60, "Meeting");
         /// events.Add(new DateTime(2024, 2, 10, 14, 30, 0), 2, 120, "Presentation");
@@ -262,18 +117,19 @@ namespace Calendar
         /// </example>
         public void Add(DateTime date, int category, Double duration, String details)
         {
-            int new_id = 1;
 
-            // if we already have Events, set ID to max
-            if (_Events.Count > 0)
-            {
-                new_id = (from e in _Events select e.Id).Max();
-                new_id++;
-            }
-
-            _Events.Add(new Event(new_id, date, category, duration, details));
+            using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
+            cmd.CommandText = @"INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) 
+                        VALUES (@StartDateTime, @CategoryId, @DurationInMinutes, @Details)";
+            cmd.Parameters.AddWithValue("@StartDateTime", date.ToString("yyyy-MM-dd HH:mm:ss"));
+            cmd.Parameters.AddWithValue("@CategoryId", category);
+            cmd.Parameters.AddWithValue("@DurationInMinutes", duration);
+            cmd.Parameters.AddWithValue("@Details", details);
+            cmd.ExecuteNonQuery();
 
         }
+
+
 
         // ====================================================================
         // Delete Event
@@ -283,16 +139,16 @@ namespace Calendar
         /// Removes the event with the specified id from the collection.
         /// </summary>
         /// <param name="Id">The unique id of the event to remove.</param>
-        /// example>
+        /// <example>
         /// <code>
         /// <![CDATA[
-        /// Events events = new Events();
+        /// Events events = new Events(conn);
         /// events.Add(DateTime.Now, 1, 60, "Meeting");
         /// events.Add(DateTime.Now.AddDays(1), 2, 30, "Code review");
         /// 
         /// int event1 = events.List()[0].Id;
         /// 
-        /// events.delete(event1)
+        /// events.Delete(event1);
         /// 
         /// 
         /// ]]>
@@ -300,22 +156,14 @@ namespace Calendar
         /// </example>
         public void Delete(int Id)
         {
-            int i = _Events.FindIndex(x => x.Id == Id);
-            if (i != -1) // this makes it so that it only delets an event if the id is found (if its not neg 1) - Matthew
-                _Events.RemoveAt(i);
-
-
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
-            cmd.CommandText =
-            @"
-                    DELETE FROM events WHERE CategoryId = @id;
-                    
-            ";
+            cmd.CommandText = "DELETE FROM events WHERE Id = @id;";
+            cmd.Parameters.AddWithValue("@id", Id);
+            cmd.ExecuteNonQuery();
 
-                cmd.ExecuteNonQuery();
-            
-  
         }
+
+
         // ====================================================================
         // Return list of Events
         // Note:  make new copy of list, so user cannot modify what is part of
@@ -329,7 +177,7 @@ namespace Calendar
         /// <example>
         /// <code>
         /// <![CDATA[
-        /// Events events = new Events(conn, false);
+        /// Events events = new Events(conn);
         /// List<Event> allEvents = events.List();
         /// 
         /// foreach (Event evt in allEvents)
@@ -354,7 +202,7 @@ namespace Calendar
             {
                 int id = reader.GetInt32(0);
                 string dateTimeString = reader.GetString(1);
-                string details = reader.IsDBNull(2) ? string.Empty : reader.GetString(2);
+                string details = reader.IsDBNull(2) ? null : reader.GetString(2);
                 double duration = reader.GetDouble(3);
                 int categoryId = reader.GetInt32(4);
 
@@ -365,9 +213,6 @@ namespace Calendar
 
             return list;
         }
-
-        private void _ReadXMLFile(String filepath)
-        {
 
 
             try
@@ -538,6 +383,8 @@ namespace Calendar
             cmd.ExecuteNonQuery();
         }
 
+
+      
     }
 }
 
