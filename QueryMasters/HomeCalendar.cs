@@ -580,43 +580,105 @@ namespace Calendar
                 cmd.Parameters.AddWithValue("@StartDate", actualStart.ToString("yyyy-MM-dd HH:mm:ss"));
                 cmd.Parameters.AddWithValue("@EndDate", actualEnd.ToString("yyyy-MM-dd HH:mm:ss"));
 
+                if (FilterFlag)
+                {
+                    cmd.Parameters.AddWithValue("@CategoryId", CategoryID);
+                }
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        var item = new RawCalendarItem
+                        {   
+                            EventId = reader.GetInt32(0),
+                            StartDateTime = DateTime.Parse(reader.GetString(1)),
+                            DurationInMinutes = reader.GetInt32(2),
+                            Details = reader.GetString(3),
+
+                            CategoryId = reader.GetInt32(4),
+                            CategoryName = reader.GetString(5),
+                            CategoryType = reader.GetSring(6),
+
+
+                        };
+                        rawItems.Add(item);
+                    }
+                }
             }
+
+            var groupByMonth = rawItems.GroupBy(item => new DateTime(item.StartDateTime.Year, item.StartDateTime.Month, 1)).Select(group => new CalendarItemsByMonth
+            {
+                Month = group.Key.ToString("yyyy/MM"),
+                Items = group.Select(item => new CalendarItem
+                {
+                    CategoryID = item.CategoryId,
+                    EventID = item.EventId,
+                    StartDateTime = item.StartDateTime,
+                    Category = item.CategoryName,
+                    ShortDescription = item.Details,
+                    DurationInMinutes = item.DurationInMinutes,
+                    BusyTime = 0, // Will be calculated later
+                    CategoryType = item.CategoryType
+                }).OrderBy(i => i.StartDateTime).ToList(),
+                TotalBusyTime = group
+                .Where(item => item.CategoryType != Category.CategoryType.Availability)
+                .Sum(item => item.DurationInMinutes)
+                })
+                .OrderBy(monthGroup => monthGroup.Month)
+                .ToList();
+            
+            foreach (var monthGroup in  groupByMonth)
+            {
+                double runningTotal = 0;
+                foreach (var item in monthGroup.Items.OrderBy(i => i.StartDateTime))
+                {
+                    if (item.CategoryType != Category.CategoryType.Availability)
+                    {
+                        runningTotal += item.DurationInMinutes;
+                    }
+                    item.BusyTime = runningTotal;
+                }
+            }
+
+            return groupByMonth;
+
             //// -----------------------------------------------------------------------
             //// get all items first
             //// -----------------------------------------------------------------------
             //List<CalendarItem> items = GetCalendarItems(Start, End, FilterFlag, CategoryID);
 
-            // -----------------------------------------------------------------------
-            // Group by year/month
-            // -----------------------------------------------------------------------
-            //var GroupedByMonth = items.GroupBy(c => c.StartDateTime.Year.ToString("D4") + "/" + c.StartDateTime.Month.ToString("D2"));
+        // -----------------------------------------------------------------------
+        // Group by year/month
+        // -----------------------------------------------------------------------
+        //var GroupedByMonth = items.GroupBy(c => c.StartDateTime.Year.ToString("D4") + "/" + c.StartDateTime.Month.ToString("D2"));
 
-            //// -----------------------------------------------------------------------
-            //// create new list
-            //// -----------------------------------------------------------------------
-            //var summary = new List<CalendarItemsByMonth>();
-            //foreach (var MonthGroup in GroupedByMonth)
-            //{
-            //    // calculate totalBusyTime for this month, and create list of items
-            //    double total = 0;
-            //    var itemsList = new List<CalendarItem>();
-            //    foreach (var item in MonthGroup)
-            //    {
-            //        // only count durations for non-availability items
-            //        if (item.CategoryType != Category.CategoryType.Availability)
-            //            total = total + item.DurationInMinutes;
+        //// -----------------------------------------------------------------------
+        //// create new list
+        //// -----------------------------------------------------------------------
+        //var summary = new List<CalendarItemsByMonth>();
+        //foreach (var MonthGroup in GroupedByMonth)
+        //{
+        //    // calculate totalBusyTime for this month, and create list of items
+        //    double total = 0;
+        //    var itemsList = new List<CalendarItem>();
+        //    foreach (var item in MonthGroup)
+        //    {
+        //        // only count durations for non-availability items
+        //        if (item.CategoryType != Category.CategoryType.Availability)
+        //            total = total + item.DurationInMinutes;
 
-            //        itemsList.Add(item);
-            //    }
+        //        itemsList.Add(item);
+        //    }
 
-            //    // Add new CalendarItemsByMonth to our list
-            //    summary.Add(new CalendarItemsByMonth
-            //    {
-            //        Month = MonthGroup.Key,
-            //        Items = itemsList,
-            //        TotalBusyTime = total
-            //    });
-            //}
+        //    // Add new CalendarItemsByMonth to our list
+        //    summary.Add(new CalendarItemsByMonth
+        //    {
+        //        Month = MonthGroup.Key,
+        //        Items = itemsList,
+        //        TotalBusyTime = total
+        //    });
+        //}
 
             return summary;
         }
