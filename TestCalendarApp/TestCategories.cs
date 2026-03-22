@@ -103,7 +103,7 @@ namespace CalendarCodeTests
             // Arrange
             String folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_categories.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             Database.existingDatabase(messyDB);
             Categories categories = new Categories(Database.dbConnection, false);
@@ -129,7 +129,7 @@ namespace CalendarCodeTests
             // Arrange
             String folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_categories.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             Database.existingDatabase(messyDB);
             Categories categories = new Categories(Database.dbConnection, false);
@@ -155,7 +155,7 @@ namespace CalendarCodeTests
             // Arrange
             String folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messyDB";
+            String messyDB = $"{folder}\\messy_categories.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             Database.existingDatabase(messyDB);
             Categories categories = new Categories(Database.dbConnection, false);
