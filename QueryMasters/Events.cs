@@ -56,30 +56,39 @@ namespace Calendar
     /// </example>
     public class Events
     {
-        // The database connection used to manage events in the collection.
-        private DbConnection _connection;
+        private static String DefaultFileName = "calendar.txt";
+        private List<Event> _Events = new List<Event>();
+        private string _FileName;
+        private string _DirName;
+        private DbConnection _connection;   //    *** FIELD TO STORE DATABASE CONNECTION  *** 
+
+        // ======================   NEW STUFF FOR THE DATABASE   ======================
 
 
         /// <summary>
-        /// Initializes a new instance of Events using the specified database connection.
+        /// Constructor for the Events class
         /// </summary>
-        /// 
-        /// <param name="con">The database connection used to manage events.</param>
-        /// 
+        /// <param name="con"></param>
         /// <example>
         /// <code>
         /// <![CDATA[
-        /// SQLiteConnection conn = (connect to your database here);
-        /// Events eventsList = new Events(conn);
+        /// // Create Events object using the connection
+        /// Events events = new Events(conn);
+        ///
+        /// // Now you can work with events (list, add, update, delete, etc.)
+        /// List<Event> allEvents = events.List();
+        ///
+        /// foreach (Event evt in allEvents)
+        /// {
+        ///     Console.WriteLine($"Event {evt.Id}: {evt.Details}");
+        /// }
         /// ]]>
         /// </code>
         /// </example>
-        public Events(DbConnection con)   
+        public Events(DbConnection con)      
         {
             _connection = con;
         }
-
-
 
         // ====================================================================
         // Add Event
@@ -206,25 +215,156 @@ namespace Calendar
         }
 
 
+            try
+            {
+                XmlDocument doc = new XmlDocument();
+                doc.Load(filepath);
+
+                // Loop over each Event
+                foreach (XmlNode Event in doc.DocumentElement.ChildNodes)
+                {
+                    // set default Event parameters
+                    int id = int.Parse((((XmlElement)Event).GetAttributeNode("ID")).InnerText);
+                    String description = "";
+                    DateTime date = DateTime.Parse("2000-01-01");
+                    int category = 0;
+                    Double DurationInMinutes = 0.0;
+
+                    // get Event parameters
+                    foreach (XmlNode info in Event.ChildNodes)
+                    {
+                        switch (info.Name)
+                        {
+                            case "StartDateTime":
+                                date = DateTime.ParseExact(info.InnerText, "M/d/yyyy h:mm:ss tt", System.Globalization.CultureInfo.InvariantCulture);
+                                break;
+                            case "DurationInMinutes":
+                                DurationInMinutes = Double.Parse(info.InnerText);
+                                break;
+                            case "Details":
+                                description = info.InnerText;
+                                break;
+                            case "Category":
+                                category = int.Parse(info.InnerText);
+                                break;
+                        }
+                    }
+
+                    // have all info for Event, so create new one
+                    this.Add(new Event(id, date, category, DurationInMinutes, description));
+
+                }
+
+            }
+            catch (Exception e)
+            {
+                throw new Exception("ReadFromFileException: Reading XML " + e.Message);
+            }
+        }
+
+
+        // ====================================================================
+        // write to an XML file
+        // if filepath is not specified, read/save in AppData file
+        // ====================================================================
+        private void _WriteXMLFile(String filepath)
+        {
+            // ---------------------------------------------------------------
+            // loop over all categories and write them out as XML
+            // ---------------------------------------------------------------
+            try
+            {
+                // create top level element of Events
+                XmlDocument doc = new XmlDocument();
+                doc.LoadXml("<Events></Events>");
+
+                // foreach Category, create an new xml element
+                foreach (Event exp in _Events)
+                {
+                    // main element 'Event' with attribute ID
+                    XmlElement ele = doc.CreateElement("Event");
+                    XmlAttribute attr = doc.CreateAttribute("ID");
+                    attr.Value = exp.Id.ToString();
+                    ele.SetAttributeNode(attr);
+                    doc.DocumentElement.AppendChild(ele);
+
+                    // child attributes (date, description, DurationInMinutes, category)
+                    XmlElement d = doc.CreateElement("StartDateTime");
+                    XmlText dText = doc.CreateTextNode(exp.StartDateTime.ToString("M/d/yyyy h:mm:ss tt", CultureInfo.InvariantCulture));
+                    ele.AppendChild(d);
+                    d.AppendChild(dText);
+
+                    XmlElement de = doc.CreateElement("Details");
+                    XmlText deText = doc.CreateTextNode(exp.Details);
+                    ele.AppendChild(de);
+                    de.AppendChild(deText);
+
+                    XmlElement a = doc.CreateElement("DurationInMinutes");
+                    XmlText aText = doc.CreateTextNode(exp.DurationInMinutes.ToString());
+                    ele.AppendChild(a);
+                    a.AppendChild(aText);
+
+                    XmlElement c = doc.CreateElement("Category");
+                    XmlText cText = doc.CreateTextNode(exp.Category.ToString());
+                    ele.AppendChild(c);
+                    c.AppendChild(cText);
+
+                }
+
+                // write the xml to FilePath
+                doc.Save(filepath);
+
+            }
+            catch (Exception e)
+            {
+                throw new Exception("SaveToFileException: Reading XML " + e.Message);
+            }
+        }
+
+
         /// <summary>
-        /// Updates an existing event in the database with new properties.
+        /// Method used to update a specified event 
         /// </summary>
-        /// 
-        /// <param name="id">The unique id of the event</param>
-        /// <param name="startDateTime">The new start date and time of the event</param>
-        /// <param name="durationInMinutes">The new duration of the event in minutes</param>
-        /// <param name="details">The new description or details of the event</param>
-        /// <param name="categoryId">The new category id for the event</param>
-        /// 
+        /// <param name="id"> The unique ID of the event </param>
+        /// <param name="startDateTime">Date time</param>
+        /// <param name="durationInMinutes"> Duration in minutes </param>
+        /// <param name="details"> Event details </param>
+        /// <param name="categoryId"> The category ID </param>
         /// <example>
         /// <code>
         /// <![CDATA[
+        /// 
+        /// // Create an Events object 
         /// Events events = new Events(conn);
-        /// events.Update(1, "2024-02-10 10:30:00", 60.5f, "Updated meeting time", 2);
+        /// 
+        /// 
+        /// // Get an existing event (for example, first one)
+        /// Event existingEvent = events.List().FirstOrDefault();
+        /// 
+        /// 
+        /// if (existingEvent != null)
+        /// {
+        ///     // Update the event
+        ///     events.Update(
+        ///         id: existingEvent.Id,
+        ///         startDateTime: DateTime.Now.AddDays(1).ToString("yyyy-MM-dd HH:mm:ss"),
+        ///         durationInMinutes: 120,
+        ///         details: "Updated team meeting",
+        ///         categoryId: 2
+        ///     );
+        ///
+        ///     Console.WriteLine("Event updated successfully.");
+        /// }
+        /// 
+        /// else
+        /// {
+        ///     Console.WriteLine("No events found to update.");
+        /// }
+        /// 
         /// ]]>
         /// </code>
         /// </example>
-        public void Update(int id, DateTime startDateTime, double durationInMinutes, string details, int categoryId)
+        public void Update(int id, string startDateTime, float durationInMinutes, string details, int categoryId)
         {
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
             cmd.CommandText =
