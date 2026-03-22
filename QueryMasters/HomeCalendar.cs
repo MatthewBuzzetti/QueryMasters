@@ -206,7 +206,7 @@ namespace Calendar
             _categories = new Categories(Database.dbConnection, newDB);
 
             // create the _events course
-            _events = new Events(Database.dbConnection);
+            _events = new Events(Database.dbConnection); // Fix : pass the database connection
             _events.ReadFromFile(eventsXMLFile);
         }
 
@@ -435,6 +435,7 @@ namespace Calendar
         /// <param name="FilterFlag"> >if FilterFlag is true then <paramref name="CategoryID"/> is applied when using month to filter events. If False <paramref name="CategoryID"/> is ignored</param>
         /// <param name="CategoryID">The ID that is applied to the category, otherwise used to filter calendar events based on the category and <paramref name="FilterFlag"/>. If <paramref name="FilterFlag"/> is set to false, then <paramref name="CategoryID"/> is not used in filtering </param>
         /// <returns>A list of CalendarItemsByMonth objects, each containing a month identifier (YYYY/MM format), list of items in that month, and total busy time. The list is sorted chronologically by month.</returns>
+        /// <exception cref="ArgumentException">Thrown when Start date is later than End date.</exception>
         /// <exception cref="Exception">Thrown if the calendar file cannot be read or is corrupted.</exception>
         /// 
         /// <example>
