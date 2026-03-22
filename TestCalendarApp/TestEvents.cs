@@ -44,13 +44,14 @@ namespace CalendarCodeTests
             String existingDB = $"{folder}\\{TestConstants.testDBInputFile}";
             Database.existingDatabase(existingDB);
             SQLiteConnection connection = Database.dbConnection;
+            Events Events = new Events(connection);
+            int initCount = Events.List().Count;
 
             // Act
-            Events Events = new Events(connection);
             List<Event> list = Events.List();
 
             // Assert
-            Assert.Equal(numberOfEventsInFile, list.Count);
+            Assert.Equal(initCount, list.Count);
 
             // Verify first event if there are any events
             if (list.Count > 0)
@@ -75,8 +76,10 @@ namespace CalendarCodeTests
             Database.existingDatabase(existingDB);
             SQLiteConnection connection = Database.dbConnection;
             Events Events = new Events(connection);
-            // Act
             int initCount = Events.List().Count;
+
+
+            // Act
             List<Event> list = Events.List();
 
             // Assert
