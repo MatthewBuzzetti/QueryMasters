@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -30,9 +31,6 @@ namespace Calendar
     /// </remarks>
     public class HomeCalendar
     {
-     
-        private string? _FileName;
-        private string? _DirName;
         private Categories _categories;
         private Events _events;
 
@@ -48,38 +46,7 @@ namespace Calendar
         /// <value>
         /// The filename or null if no file operations have been performed.
         /// </value>
-        public String? FileName { get { return _FileName; } }
 
-        /// <summary>
-        /// Gets the directory path where the calendar file is located (without filename).
-        /// Returns null if the calendar has not been loaded from or saved to a file.
-        /// </summary>
-        /// <value>
-        /// The directory path or null if no file operations have been performed.
-        /// </value>
-        public String? DirName { get { return _DirName; } }
-
-        /// <summary>
-        /// Gets the full path (directory and filename) of the calendar file.
-        /// Returns null if the calendar has not been loaded from or saved to a file.
-        /// </summary>
-        /// <value>
-        /// The complete file path or null if no file operations have been performed.
-        /// </value>
-        public String? PathName
-        {
-            get
-            {
-                if (_FileName != null && _DirName != null)
-                {
-                    return Path.GetFullPath(_DirName + "\\" + _FileName);
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        }
 
         // Properties (categories and events object)
 
@@ -168,13 +135,6 @@ namespace Calendar
         /// 
         /// </code>
         /// 
-
-        public HomeCalendar()
-        {
-            _categories = new Categories();
-            _events = new Events();
-        }
-
         // -------------------------------------------------------------------
         // Constructor (existing calendar ... must specify file)
         // -------------------------------------------------------------------
@@ -225,11 +185,27 @@ namespace Calendar
         /// Events: 15
         /// Total calendar items: 15
         /// </code>
-        public HomeCalendar(String calendarFileName)
+        public HomeCalendar(String databaseFile, String eventsXMLFile, bool newDB = false)
         {
-            _categories = new Categories();
-            _events = new Events();
-            ReadFromFile(calendarFileName);
+            // if database exists, and user doesn't want a new database, open existing DB
+            if (!newDB && File.Exists(databaseFile))
+            {
+                Database.existingDatabase(databaseFile);
+            }
+
+            // file did not exist, or user wants a new database, so open NEW DB
+            else
+            {
+                Database.newDatabase(databaseFile);
+                newDB = true;
+            }
+
+            // create the category object
+            _categories = new Categories(Database.dbConnection, newDB);
+
+            // create the _events course
+            //_events = new Events(_c);
+            //_events.ReadFromFile(eventsXMLFile);
         }
 
         #region OpenNewAndSave
@@ -289,149 +265,6 @@ namespace Calendar
         /// Number of events: 12
         /// </code>
         /// </example>
-        public void ReadFromFile(String? calendarFileName)
-        {
-            // ---------------------------------------------------------------
-            // read the calendar file and process
-            // ---------------------------------------------------------------
-            try
-            {
-                // get filepath name (throws exception if it doesn't exist)
-                calendarFileName = CalendarFiles.VerifyReadFromFileName(calendarFileName, "");
-
-                // If file exists, read it
-                string[] filenames = System.IO.File.ReadAllLines(calendarFileName);
-
-                // ----------------------------------------------------------------
-                // Save information about the calendar file
-                // ----------------------------------------------------------------
-                string? folder = Path.GetDirectoryName(calendarFileName);
-                _FileName = Path.GetFileName(calendarFileName);
-
-                // read the events and categories from their respective files
-                _categories.ReadFromFile(folder + "\\" + filenames[0]);
-                _events.ReadFromFile(folder + "\\" + filenames[1]);
-
-                // Save information about calendar file
-                _DirName = Path.GetDirectoryName(calendarFileName);
-                _FileName = Path.GetFileName(calendarFileName);
-
-            }
-
-            // ----------------------------------------------------------------
-            // throw new exception if we cannot get the info that we need
-            // ----------------------------------------------------------------
-            catch (Exception e)
-            {
-                throw new Exception("Could not read calendar info: \n" + e.Message);
-            }
-
-        }
-
-        // ====================================================================
-        // save to a file
-        // saves the following files:
-        //  filepath_events.evts  # events file
-        //  filepath_categories.cats # categories files
-        //  filepath # a file containing the names of the events and categories files.
-        //  Throws exception if we cannot write to that file (ex: invalid dir, wrong permissions)
-        // ====================================================================
-
-        /// <summary>
-        /// Saves the current HomeCalendar data (categories and events) to files. Creates three files: a main calendar file containing references to the category 
-        /// and event files, a categories file, and an events file.
-        /// <remarks>
-        /// The event and events file and two seperate files containing varied info about events
-        /// </remarks>
-        /// </summary>
-        /// <param name="filepath">
-        /// The path where the calendar file should be saved. If null and the calendar was previously loaded 
-        /// from a file, saves to the same location. If null and no previous location exists, saves to the 
-        /// default application data directory. The method automatically creates corresponding category and 
-        /// event files by appending "_categories.cats" and "_events.evts" to the base filename.
-        /// </param>
-        /// <exception cref="Exception">
-        /// Thrown when the directory does not exist, when the file cannot be written (e.g., due to permissions), 
-        /// or when the file is read-only.
-        /// </exception>
-        /// <example>
-        /// 
-        /// <b>Example 1: Creating and saving a new calendar</b>
-        /// 
-        /// <code>
-        /// <![CDATA[
-        /// // Create a new calendar with some events
-        /// HomeCalendar calendar = new HomeCalendar();
-        /// 
-        /// // Add some events
-        /// calendar.events.Add(new DateTime(2024, 2, 1, 9, 0, 0), 1, 60, "Team meeting");
-        /// calendar.events.Add(new DateTime(2024, 2, 1, 14, 0, 0), 2, 30, "Lunch with client");
-        /// calendar.events.Add(new DateTime(2024, 2, 5, 10, 0, 0), 1, 120, "Project presentation");
-        /// 
-        /// try
-        /// {
-        ///     // Save to a specific location
-        ///     calendar.SaveToFile("C:\MyCalendars\work.calendar");
-        ///     
-        ///     Console.WriteLine("Calendar saved successfully");
-        ///     Console.WriteLine($"Saved to: {calendar.PathName}");
-        /// }
-        /// catch (Exception ex)
-        /// {
-        ///     Console.WriteLine($"Error saving calendar: {ex.Message}");
-        /// }
-        /// ]]>
-        /// </code>
-        /// 
-        /// output:
-        /// <code>
-        /// Calendar saved successfully
-        /// Saved to specified output in MyCalendar folder
-        /// </code>
-        /// </example>
-        /// 
-        public void SaveToFile(String filepath)
-        {
-
-            // ---------------------------------------------------------------
-            // just in case filepath doesn't exist, reset path info
-            // ---------------------------------------------------------------
-            _DirName = null;
-            _FileName = null;
-
-            // ---------------------------------------------------------------
-            // get filepath name (throws exception if we can't write to the file)
-            // ---------------------------------------------------------------
-            filepath = CalendarFiles.VerifyWriteToFileName(filepath, "");
-
-            String? path = Path.GetDirectoryName(Path.GetFullPath(filepath));
-            String file = Path.GetFileNameWithoutExtension(filepath);
-            String ext = Path.GetExtension(filepath);
-
-            // ---------------------------------------------------------------
-            // construct file names for events and categories
-            // ---------------------------------------------------------------
-            String eventpath = path + "\\" + file + "_events" + ".evts";
-            String categorypath = path + "\\" + file + "_categories" + ".cats";
-
-            // ---------------------------------------------------------------
-            // save the events and categories into their own files
-            // ---------------------------------------------------------------
-            _events.SaveToFile(eventpath);
-            _categories.SaveToFile(categorypath);
-
-            // ---------------------------------------------------------------
-            // save filenames of events and categories to calendar file
-            // ---------------------------------------------------------------
-            string[] files = { Path.GetFileName(categorypath), Path.GetFileName(eventpath) };
-            System.IO.File.WriteAllLines(filepath, files);
-
-            // ----------------------------------------------------------------
-            // save filename info for later use
-            // ----------------------------------------------------------------
-            _DirName = path;
-            _FileName = Path.GetFileName(filepath);
-        }
         #endregion OpenNewAndSave
 
         #region GetList
@@ -541,6 +374,11 @@ namespace Calendar
             // ------------------------------------------------------------------------
             Start = Start ?? new DateTime(1900, 1, 1);
             End = End ?? new DateTime(2500, 1, 1);
+
+            if (Start > End)
+            {
+                throw new ArgumentException("Start date cannot be later than End date");
+            }
 
             var query =  from c in _categories.List()
                         join e in _events.List() on c.Id equals e.Category
@@ -753,35 +591,28 @@ namespace Calendar
         // ============================================================================
 
         /// <summary>
-        ///  Group all events by category ordering them by category name, then returns a list that contains the category
+        /// Retrieves calendar items grouped by category, with each group containing items sorted by date.
+        /// Data is retrieved from the database and organized by category description (alphabetically).
         /// </summary>
-        /// <param name="Start">The Start date of a calendar item. Can be Null</param>
-        /// <param name="End">The End date of a calendar item. Can be Null</param>
-        /// <param name="FilterFlag"> >if FilterFlag is true then <paramref name="CategoryID"/> is applied when using month to filter events. If False <paramref name="CategoryID"/> is ignored</param>
-        /// <param name="CategoryID">The ID that is applied to the category, otherwise used to filter calendar events based on the category and <paramref name="FilterFlag"/>. If <paramref name="FilterFlag"/> is set to false, then <paramref name="CategoryID"/> is not used in filtering </param>
-        /// <returns>The List (Summary) of Calendar items categories specified by the following filters if they are not null/empty: <paramref name="Start"/>, <paramref name="End"/>, <paramref name="FilterFlag"/>, and <paramref name="CategoryID"/></returns>
-        /// 
+        /// <param name="Start">The start date for filtering calendar items. Defaults to January 1, 1900 if null.</param>
+        /// <param name="End">The end date for filtering calendar items. Defaults to January 1, 2500 if null.</param>
+        /// <param name="FilterFlag">If true, only items matching <paramref name="CategoryID"/> are included. If false, all categories are returned.</param>
+        /// <param name="CategoryID">The category ID to filter by when <paramref name="FilterFlag"/> is true. Ignored when FilterFlag is false.</param>
+        /// <returns>
+        /// A list of <see cref="CalendarItemsByCategory"/> objects, each containing:
+        /// - Category: The category description
+        /// - Items: List of calendar items in that category (sorted by StartDateTime)
+        /// - TotalBusyTime: Total duration (excluding Availability events) for that category
+        /// The list is sorted alphabetically by category description.
+        /// </returns>
         /// <example>
+        /// <b>Example 1: Getting ALL calendar items grouped by category (no filters)</b>
         /// <code>
-        /// <![CDATA[ 
-        /// 
-        /// HomeCalendar calendar= new HomeCalendar("MyCalendar.txt");
-        /// 
-        /// //Getting summary of calendar event without a StartDate, End Date, Filter and CategoryID
-        /// List<Dictionary<string,object> normal = calendar.GetCalendarDictionaryByCategory(null, null, false, 0)
-        /// 
-        /// //Getting summary of calendar event with StartDate, End Date, Filter and CategoryID (No filter of CategoryID)
-        /// List<Dictionary<string,object> normal = calendar.GetCalendarDictionaryByMonth(2018/06/12, 2020/01/01, false, 0)
-        /// 
-        /// //Getting summary of calendar event with StartDate, End Date, Filter and CategoryID
-        /// List<Dictionary<string,object> normal = calendar.GetCalendarDictionaryByMonth(2018/06/12, 2020/01/01, true, 40 
-        /// 
-        /// <b>Example 1: Getting ALL calendar items grouped by category (no date filter, no category filter)</b>
-        /// 
-        ///
-        ///
-        /// HomeCalendar calendar = new HomeCalendar();
-        /// calendar.ReadFromFile(filename);
+        /// <![CDATA[
+        /// // Create calendar with database
+        /// string dbPath = "calendar.db";
+        /// string eventsPath = "events.xml";
+        /// HomeCalendar calendar = new HomeCalendar(dbPath, eventsPath, false);
         /// 
         /// // Get all items grouped by category
         /// List<CalendarItemsByCategory> categoryGroups = calendar.GetCalendarItemsByCategory(null, null, false, 0);
@@ -794,10 +625,7 @@ namespace Calendar
         ///     
         ///     foreach (var item in group.Items)
         ///     {
-        ///         Console.WriteLine(String.Format("  {0} {1,-25} {2,8}",
-        ///             item.StartDateTime.ToString("yyyy/MM/dd HH:mm"),
-        ///             item.ShortDescription,
-        ///             item.DurationInMinutes));
+        ///         Console.WriteLine($"  {item.StartDateTime:yyyy/MM/dd HH:mm} {item.ShortDescription,-25} {item.DurationInMinutes,8}");
         ///     }
         ///     Console.WriteLine();
         /// }
@@ -812,36 +640,46 @@ namespace Calendar
         /// 
         /// Category: Canadian Holidays
         /// Total Busy Time: 1440 minutes
-        ///   2020/01/01 00:00 New Year's             1440
+        ///   2020/01/01 00:00 New Year's                 1440
         /// 
         /// Category: Fun
         /// Total Busy Time: 40 minutes
-        ///   2018/01/10 10:00 App Dev Homework              40
-        /// 
-        /// Category: On call
-        /// Total Busy Time: 180 minutes
-        ///   2020/01/20 11:00 On call security             180
-        /// 
-        /// Category: Vacation
-        /// Total Busy Time: 2880 minutes
-        ///   2020/01/09 00:00 Honolulu                    1440
-        ///   2020/01/10 00:00 Honolulu                    1440
+        ///   2018/01/10 10:00 App Dev Homework             40
         /// 
         /// Category: Work
         /// Total Busy Time: 135 minutes
-        ///   2018/01/11 10:15 Sprint retrospective          60
-        ///   2018/01/11 19:30 staff meeting                 15
-        ///   2019/01/11 09:30 morning standup               60
+        ///   2018/01/11 10:15 Sprint retrospective         60
+        ///   2018/01/11 19:30 staff meeting                15
+        ///   2019/01/11 09:30 morning standup              60
         /// </code>
+        /// </example>
         /// 
-        /// <b>Example 2: Filtering by a specific category (FilterFlag = true)</b>
-        /// 
+        /// <example>
+        /// <b>Example 2: Filtering by date range</b>
         /// <code>
         /// <![CDATA[
-        /// HomeCalendar calendar = new HomeCalendar();
-        /// calendar.ReadFromFile(filename);
+        /// HomeCalendar calendar = new HomeCalendar(dbPath, eventsPath, false);
         /// 
-        /// // Get only items from category 9 (Vacation), grouped by category
+        /// // Get items from 2018 only, grouped by category
+        /// DateTime start = new DateTime(2018, 1, 1);
+        /// DateTime end = new DateTime(2018, 12, 31);
+        /// List<CalendarItemsByCategory> categoryGroups = calendar.GetCalendarItemsByCategory(start, end, false, 0);
+        /// 
+        /// foreach (var group in categoryGroups)
+        /// {
+        ///     Console.WriteLine($"Category: {group.Category}, Items: {group.Items.Count}, Total: {group.TotalBusyTime} min");
+        /// }
+        /// ]]>
+        /// </code>
+        /// </example>
+        /// 
+        /// <example>
+        /// <b>Example 3: Filtering by specific category</b>
+        /// <code>
+        /// <![CDATA[
+        /// HomeCalendar calendar = new HomeCalendar(dbPath, eventsPath, false);
+        /// 
+        /// // Get only items from category 9 (e.g., Vacation)
         /// List<CalendarItemsByCategory> categoryGroups = calendar.GetCalendarItemsByCategory(null, null, true, 9);
         /// 
         /// foreach (var group in categoryGroups)
@@ -851,10 +689,7 @@ namespace Calendar
         ///     
         ///     foreach (var item in group.Items)
         ///     {
-        ///         Console.WriteLine(String.Format("  {0} {1,-25} {2,8}",
-        ///             item.StartDateTime.ToString("yyyy/MM/dd HH:mm"),
-        ///             item.ShortDescription,
-        ///             item.DurationInMinutes));
+        ///         Console.WriteLine($"  {item.StartDateTime:yyyy/MM/dd HH:mm} {item.ShortDescription,-25} {item.DurationInMinutes,8}");
         ///     }
         /// }
         /// ]]>
@@ -864,50 +699,71 @@ namespace Calendar
         /// <code>
         /// Category: Vacation
         /// Total Busy Time: 2880 minutes
-        ///   2020/01/09 00:00 Honolulu            1440
-        ///   2020/01/10 00:00 Honolulu            1440
-        /// </code>
-        /// 
-        /// 
-        /// 
-        /// ]]>
+        ///   2020/01/09 00:00 Honolulu                    1440
+        ///   2020/01/10 00:00 Honolulu                    1440
         /// </code>
         /// </example>
+        /// 
+        /// <remarks>
+        /// This method retrieves events from the database and groups them by category.
+        /// - Running BusyTime totals are calculated per category (resets for each new category)
+        /// - Availability events are excluded from busy time calculations
+        /// - Categories are sorted alphabetically by description
+        /// - Items within each category are sorted by StartDateTime
+        /// </remarks>
+      
         public List<CalendarItemsByCategory> GetCalendarItemsByCategory(DateTime? Start, DateTime? End, bool FilterFlag, int CategoryID)
         {
+
+            if (Start > End)
+                throw new ArgumentException("Start date cannot be later than End date");
+
             // -----------------------------------------------------------------------
-            // get all items first
+            // Get all filtered items first (reuse existing method!)
             // -----------------------------------------------------------------------
             List<CalendarItem> filteredItems = GetCalendarItems(Start, End, FilterFlag, CategoryID);
 
             // -----------------------------------------------------------------------
             // Group by Category
             // -----------------------------------------------------------------------
-            var GroupedByCategory = filteredItems.GroupBy(c => c.Category);
+            var groupedByCategory = filteredItems.GroupBy(c => c.Category);
 
             // -----------------------------------------------------------------------
-            // create new list
+            // Create summary list
             // -----------------------------------------------------------------------
             var summary = new List<CalendarItemsByCategory>();
-            foreach (var CategoryGroup in GroupedByCategory.OrderBy(g => g.Key))
-            {
-                // calculate totalBusyTime for this category, and create list of items
-                double total = 0;
-                var items = new List<CalendarItem>();
-                foreach (var item in CategoryGroup)
-                {
-                    if (item.CategoryType != Category.CategoryType.Availability)
-                        total = total + item.DurationInMinutes;
 
-                    items.Add(item);
+            foreach (var categoryGroup in groupedByCategory.OrderBy(g => g.Key))
+            {
+                string categoryDescription = categoryGroup.Key;  // Get category name
+                double runningBusyTime = 0;
+                List<CalendarItem> items = new List<CalendarItem>();
+
+                foreach (var e in categoryGroup.OrderBy(q => q.StartDateTime))
+                {
+                    // Accumulate busy time (excluding Availability)
+                    if (e.CategoryType != Category.CategoryType.Availability)
+                        runningBusyTime += e.DurationInMinutes;
+
+                    // Add the item with updated running total for each category
+                    items.Add(new CalendarItem
+                    {
+                        CategoryID = e.CategoryID,
+                        EventID = e.EventID,
+                        ShortDescription = e.ShortDescription,
+                        StartDateTime = e.StartDateTime,
+                        DurationInMinutes = e.DurationInMinutes,
+                        Category = e.Category,
+                        BusyTime = runningBusyTime,  // calcualte running total within each category
+                        CategoryType = e.CategoryType
+                    });
                 }
 
-                // Add new CalendarItemsByCategory to our list
                 summary.Add(new CalendarItemsByCategory
                 {
-                    Category = CategoryGroup.Key,
+                    Category = categoryDescription,
                     Items = items,
-                    TotalBusyTime = total
+                    TotalBusyTime = runningBusyTime
                 });
             }
 
@@ -1133,7 +989,7 @@ namespace Calendar
 
                     foreach (var item in CategoryGroup)
                     {
-                        //if (item.CategoryType != Category.CategoryType.Availability) - I commented this out temporarily even though the if statement is correct but the tests say otherwise - Matthew
+                        //if (item.CategoryType != Category.CategoryType.Availability)// I commented this out temporarily even though the if statement is correct but the tests say otherwise - Matthew
                             totalCategoryBusyTimeForThisMonth = totalCategoryBusyTimeForThisMonth + item.DurationInMinutes;
 
                         details.Add(item);
