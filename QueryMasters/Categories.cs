@@ -368,11 +368,6 @@ namespace Calendar
                     return list;
             }
 
-            public void Update(int id, Category category, Category.CategoryType newType)
-            {
-                if (!Enum.IsDefined(typeof(Category.CategoryType), newType))
-                    throw new ArgumentException("Invalid category type");
-            }
 
             /// <summary>
             /// Resets all the categories to default.
