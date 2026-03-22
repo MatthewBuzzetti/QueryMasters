@@ -545,6 +545,16 @@ namespace Calendar
 
         public List<CalendarItemsByMonth> GetCalendarItemsByMonth(DateTime? Start, DateTime? End, bool FilterFlag, int CategoryID)
         {
+            // Set date range
+            DateTime actualStart = Start ?? new DateTime(2000, 1, 1);
+            DateTime actualEnd = End ?? new DateTime(2500, 1, 1);
+
+            if (actualStart > actualEnd)
+            {
+                throw new ArgumentException("Start date cannot be later than End Date");
+            }
+            
+
             // -----------------------------------------------------------------------
             // get all items first
             // -----------------------------------------------------------------------
