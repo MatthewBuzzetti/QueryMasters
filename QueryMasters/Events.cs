@@ -1,11 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.IO;
-using System.Xml;
-using System.Globalization;
 using System.Data.SQLite;
 using System.Data.Common;
 
@@ -19,9 +13,11 @@ namespace Calendar
     // ====================================================================
     // CLASS: Events
     //        - A collection of Event items,
-    //        - Read / write to file
+    //        - Read / write to database
     //        - etc
     // ====================================================================
+
+    
 
     /// <summary>
     /// Represents a collection of calendar events that are managed and persisted using an SQLite database.
@@ -56,19 +52,17 @@ namespace Calendar
     /// </example>
     public class Events
     {
-        private static String DefaultFileName = "calendar.txt";
-        private List<Event> _Events = new List<Event>();
-        private string _FileName;
-        private string _DirName;
-        private DbConnection _connection;   //    *** FIELD TO STORE DATABASE CONNECTION  *** 
 
-        // ======================   NEW STUFF FOR THE DATABASE   ======================
+        private DbConnection _connection;
 
+        // ====================================================================
+        // Constructor
+        // ====================================================================
 
         /// <summary>
         /// Constructor for the Events class
         /// </summary>
-        /// <param name="con"></param>
+        /// <param name="con">Database connection</param>
         /// <example>
         /// <code>
         /// <![CDATA[
@@ -85,7 +79,7 @@ namespace Calendar
         /// ]]>
         /// </code>
         /// </example>
-        public Events(DbConnection con)      
+        public Events(DbConnection con)
         {
             _connection = con;
         }
@@ -101,7 +95,7 @@ namespace Calendar
         /// validate whether the category exists; ensure that the provided category is valid before calling.</remarks>
         /// <param name="date">The date and time when the event occurred.</param>
         /// <param name="category">The category identifier for the event. Has to correspond to a valid category.</param>
-        /// <param name="duration">The duration of the event, in hours. Must be a non-negative value.</param>
+        /// <param name="duration">The duration of the event, in minutes. Must be a non-negative value.</param>
         /// <param name="details">Additional info or description about the event. Can be empty if field is ignored/not filled.</param>
         /// <example>
         /// <code>
@@ -117,7 +111,6 @@ namespace Calendar
         /// </example>
         public void Add(DateTime date, int category, Double duration, String details)
         {
-
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
             cmd.CommandText = @"INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) 
                         VALUES (@StartDateTime, @CategoryId, @DurationInMinutes, @Details)";
@@ -126,10 +119,7 @@ namespace Calendar
             cmd.Parameters.AddWithValue("@DurationInMinutes", duration);
             cmd.Parameters.AddWithValue("@Details", details);
             cmd.ExecuteNonQuery();
-
         }
-
-
 
         // ====================================================================
         // Delete Event
@@ -150,7 +140,6 @@ namespace Calendar
         /// 
         /// events.Delete(event1);
         /// 
-        /// 
         /// ]]>
         /// </code>
         /// </example>
@@ -160,14 +149,10 @@ namespace Calendar
             cmd.CommandText = "DELETE FROM events WHERE Id = @id;";
             cmd.Parameters.AddWithValue("@id", Id);
             cmd.ExecuteNonQuery();
-
         }
-
 
         // ====================================================================
         // Return list of Events
-        // Note:  make new copy of list, so user cannot modify what is part of
-        //        this instance
         // ====================================================================
 
         /// <summary>
@@ -214,122 +199,18 @@ namespace Calendar
             return list;
         }
 
-
-            try
-            {
-                XmlDocument doc = new XmlDocument();
-                doc.Load(filepath);
-
-                // Loop over each Event
-                foreach (XmlNode Event in doc.DocumentElement.ChildNodes)
-                {
-                    // set default Event parameters
-                    int id = int.Parse((((XmlElement)Event).GetAttributeNode("ID")).InnerText);
-                    String description = "";
-                    DateTime date = DateTime.Parse("2000-01-01");
-                    int category = 0;
-                    Double DurationInMinutes = 0.0;
-
-                    // get Event parameters
-                    foreach (XmlNode info in Event.ChildNodes)
-                    {
-                        switch (info.Name)
-                        {
-                            case "StartDateTime":
-                                date = DateTime.ParseExact(info.InnerText, "M/d/yyyy h:mm:ss tt", System.Globalization.CultureInfo.InvariantCulture);
-                                break;
-                            case "DurationInMinutes":
-                                DurationInMinutes = Double.Parse(info.InnerText);
-                                break;
-                            case "Details":
-                                description = info.InnerText;
-                                break;
-                            case "Category":
-                                category = int.Parse(info.InnerText);
-                                break;
-                        }
-                    }
-
-                    // have all info for Event, so create new one
-                    this.Add(new Event(id, date, category, DurationInMinutes, description));
-
-                }
-
-            }
-            catch (Exception e)
-            {
-                throw new Exception("ReadFromFileException: Reading XML " + e.Message);
-            }
-        }
-
-
         // ====================================================================
-        // write to an XML file
-        // if filepath is not specified, read/save in AppData file
+        // Update Event
         // ====================================================================
-        private void _WriteXMLFile(String filepath)
-        {
-            // ---------------------------------------------------------------
-            // loop over all categories and write them out as XML
-            // ---------------------------------------------------------------
-            try
-            {
-                // create top level element of Events
-                XmlDocument doc = new XmlDocument();
-                doc.LoadXml("<Events></Events>");
-
-                // foreach Category, create an new xml element
-                foreach (Event exp in _Events)
-                {
-                    // main element 'Event' with attribute ID
-                    XmlElement ele = doc.CreateElement("Event");
-                    XmlAttribute attr = doc.CreateAttribute("ID");
-                    attr.Value = exp.Id.ToString();
-                    ele.SetAttributeNode(attr);
-                    doc.DocumentElement.AppendChild(ele);
-
-                    // child attributes (date, description, DurationInMinutes, category)
-                    XmlElement d = doc.CreateElement("StartDateTime");
-                    XmlText dText = doc.CreateTextNode(exp.StartDateTime.ToString("M/d/yyyy h:mm:ss tt", CultureInfo.InvariantCulture));
-                    ele.AppendChild(d);
-                    d.AppendChild(dText);
-
-                    XmlElement de = doc.CreateElement("Details");
-                    XmlText deText = doc.CreateTextNode(exp.Details);
-                    ele.AppendChild(de);
-                    de.AppendChild(deText);
-
-                    XmlElement a = doc.CreateElement("DurationInMinutes");
-                    XmlText aText = doc.CreateTextNode(exp.DurationInMinutes.ToString());
-                    ele.AppendChild(a);
-                    a.AppendChild(aText);
-
-                    XmlElement c = doc.CreateElement("Category");
-                    XmlText cText = doc.CreateTextNode(exp.Category.ToString());
-                    ele.AppendChild(c);
-                    c.AppendChild(cText);
-
-                }
-
-                // write the xml to FilePath
-                doc.Save(filepath);
-
-            }
-            catch (Exception e)
-            {
-                throw new Exception("SaveToFileException: Reading XML " + e.Message);
-            }
-        }
-
 
         /// <summary>
         /// Method used to update a specified event 
         /// </summary>
-        /// <param name="id"> The unique ID of the event </param>
+        /// <param name="id">The unique ID of the event</param>
         /// <param name="startDateTime">Date time</param>
-        /// <param name="durationInMinutes"> Duration in minutes </param>
-        /// <param name="details"> Event details </param>
-        /// <param name="categoryId"> The category ID </param>
+        /// <param name="durationInMinutes">Duration in minutes</param>
+        /// <param name="details">Event details</param>
+        /// <param name="categoryId">The category ID</param>
         /// <example>
         /// <code>
         /// <![CDATA[
@@ -337,10 +218,8 @@ namespace Calendar
         /// // Create an Events object 
         /// Events events = new Events(conn);
         /// 
-        /// 
         /// // Get an existing event (for example, first one)
         /// Event existingEvent = events.List().FirstOrDefault();
-        /// 
         /// 
         /// if (existingEvent != null)
         /// {
@@ -355,7 +234,6 @@ namespace Calendar
         ///
         ///     Console.WriteLine("Event updated successfully.");
         /// }
-        /// 
         /// else
         /// {
         ///     Console.WriteLine("No events found to update.");
@@ -364,16 +242,16 @@ namespace Calendar
         /// ]]>
         /// </code>
         /// </example>
-        public void Update(int id, string startDateTime, float durationInMinutes, string details, int categoryId)
+        public void Update(int id, DateTime startDateTime, double durationInMinutes, string details, int categoryId)
         {
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
-            cmd.CommandText =
-            @"
-                  UPDATE events
-                  SET StartDateTime = @startDateTime, DurationInMinutes = @durationInMinutes, Details = @details, CategoryId = @categoryId
-                  WHERE Id = @id;
-  
-                ";
+            cmd.CommandText = @"
+                UPDATE events
+                SET StartDateTime = @startDateTime, 
+                    DurationInMinutes = @durationInMinutes, 
+                    Details = @details, 
+                    CategoryId = @categoryId
+                WHERE Id = @id";
 
             cmd.Parameters.AddWithValue("@id", id);
             cmd.Parameters.AddWithValue("@startDateTime", startDateTime);
@@ -382,9 +260,5 @@ namespace Calendar
             cmd.Parameters.AddWithValue("@categoryId", categoryId);
             cmd.ExecuteNonQuery();
         }
-
-
-      
     }
 }
-
