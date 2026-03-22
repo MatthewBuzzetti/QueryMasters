@@ -14,7 +14,7 @@ namespace CalendarCodeTests
         int maxIDInEventFile = TestConstants.maxIDInEventFile;
         Event firstEventInFile = new Event(1, new DateTime(2018, 1, 10), 3, 40.0, "App Dev Homework");
 
-
+         
         // ========================================================================
 
         [Fact]

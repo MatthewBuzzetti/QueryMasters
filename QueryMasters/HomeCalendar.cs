@@ -383,7 +383,8 @@ namespace Calendar
                 FROM events e
                 JOIN categories c ON e.CategoryId = c.Id
                 JOIN categoryTypes ct ON c.TypeId = ct.Id
-                WHERE e.StartDateTime >= @startDate AND e.StartDateTime <= @endDate";
+                WHERE datetime(e.StartDateTime) >= datetime(@startDate) 
+                AND datetime(e.StartDateTime) <= datetime(@endDate)";
 
             // Add category filter if needed
             if (FilterFlag)
