@@ -92,7 +92,7 @@ namespace CalendarCodeTests
         CalendarItemsByCategory firstRecord = validCalendarItemsByCategory[0];
 
         // Act
-        List<CalendarItemsByCategory> CalendarItemsByCategory = homeCalendar.GetCalendarItemsByCategory(new DateTime(2018, 1, 1), new DateTime(2018, 12, 31), true, 2);
+        List<CalendarItemsByCategory> CalendarItemsByCategory = homeCalendar.GetCalendarItemsByCategory(new DateTime(2018, 1, 1), new DateTime(2018, 12, 31), true, 6);
         CalendarItemsByCategory firstRecordTest = CalendarItemsByCategory[0];
 
         // Assert
