@@ -25,10 +25,9 @@ namespace CalendarCodeTests
             String folder = TestConstants.GetSolutionDir();
             String newDB = $"{folder}\\newDB.db";
             Database.newDatabase(newDB);
-            SQLiteConnection conn = Database.dbConnection;
-
+            
             // Act
-            Categories categories = new Categories(conn, true);
+            Categories categories = new Categories(Database.dbConnection, true);
 
             // Assert 
             Assert.IsType<Categories>(categories);
@@ -43,10 +42,10 @@ namespace CalendarCodeTests
             String folder = TestConstants.GetSolutionDir();
             String newDB = $"{folder}\\newDB.db";
             Database.newDatabase(newDB);
-            SQLiteConnection conn = Database.dbConnection;
+       
 
             // Act
-            Categories categories = new Categories(conn, true);
+            Categories categories = new Categories(Database.dbConnection, true);
 
             // Assert 
             Assert.False(categories.List().Count == 0, "Non zero categories");
@@ -62,10 +61,10 @@ namespace CalendarCodeTests
             String folder = TestConstants.GetSolutionDir();
             String existingDB = $"{folder}\\{TestConstants.testDBInputFile}";
             Database.existingDatabase(existingDB);
-            SQLiteConnection conn = Database.dbConnection;
+          
 
             // Act
-            Categories categories = new Categories(conn, false);
+            Categories categories = new Categories(Database.dbConnection, false);
             List<Category> list = categories.List();
             Category firstCategory = list[0];
 
@@ -85,8 +84,7 @@ namespace CalendarCodeTests
             String folder = TestConstants.GetSolutionDir();
             String newDB = $"{folder}\\{TestConstants.testDBInputFile}";
             Database.existingDatabase(newDB);
-            SQLiteConnection conn = Database.dbConnection;
-            Categories categories = new Categories(conn, false);
+            Categories categories = new Categories(Database.dbConnection, false);
 
             // Act
             List<Category> list = categories.List();
@@ -108,8 +106,7 @@ namespace CalendarCodeTests
             String messyDB = $"{folder}\\messy.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             Database.existingDatabase(messyDB);
-            SQLiteConnection conn = Database.dbConnection;
-            Categories categories = new Categories(conn, false);
+            Categories categories = new Categories(Database.dbConnection, false);
             string descr = "New Category";
             Category.CategoryType type = Category.CategoryType.Event;
 
@@ -135,8 +132,7 @@ namespace CalendarCodeTests
             String messyDB = $"{folder}\\messy.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             Database.existingDatabase(messyDB);
-            SQLiteConnection conn = Database.dbConnection;
-            Categories categories = new Categories(conn, false);
+            Categories categories = new Categories(Database.dbConnection, false);
             int IdToDelete = 3;
 
             // Act
@@ -162,8 +158,7 @@ namespace CalendarCodeTests
             String messyDB = $"{folder}\\messyDB";
             System.IO.File.Copy(goodDB, messyDB, true);
             Database.existingDatabase(messyDB);
-            SQLiteConnection conn = Database.dbConnection;
-            Categories categories = new Categories(conn, false);
+            Categories categories = new Categories(Database.dbConnection, false);
             int IdToDelete = 9999;
             int sizeOfList = categories.List().Count;
 
@@ -190,8 +185,7 @@ namespace CalendarCodeTests
             String folder = TestConstants.GetSolutionDir();
             String newDB = $"{folder}\\{TestConstants.testDBInputFile}";
             Database.existingDatabase(newDB);
-            SQLiteConnection conn = Database.dbConnection;
-            Categories categories = new Categories(conn, false);
+            Categories categories = new Categories(Database.dbConnection, false);
             int catID = 7;
 
             // Act
@@ -212,8 +206,7 @@ namespace CalendarCodeTests
             String folder = TestConstants.GetSolutionDir();
             String newDB = $"{folder}\\newDB.db";
             Database.newDatabase(newDB);
-            SQLiteConnection conn = Database.dbConnection;
-            Categories categories = new Categories(conn, true);
+            Categories categories = new Categories(Database.dbConnection, true);
             List<Category> originalList = categories.List();
 
             // modify list of categories
