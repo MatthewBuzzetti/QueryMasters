@@ -1,9 +1,11 @@
-﻿using System;
-using Xunit;
-using System.IO;
+﻿using Calendar;
+using Microsoft.VisualStudio.TestPlatform.Utilities;
+using System;
 using System.Collections.Generic;
-using Calendar;
 using System.Data.SQLite;
+using System.IO;
+using Xunit;
+using Xunit.Abstractions;
 
 namespace CalendarCodeTests
 {
@@ -15,7 +17,12 @@ namespace CalendarCodeTests
         Category firstCategoryInFile = TestConstants.firstCategoryInFile;
         int IDWithAllDayEventType = TestConstants.CategoryIDWithAllDayEventType;
         int IDWithAvailabilityType = TestConstants.CategoryIDWithAvailabilityType;
+        private readonly ITestOutputHelper _output;
 
+        public TestCategories(ITestOutputHelper output)
+        {
+            _output = output;
+        }
         // ========================================================================
 
         [Fact]
@@ -25,10 +32,9 @@ namespace CalendarCodeTests
             String folder = TestConstants.GetSolutionDir();
             String newDB = $"{folder}\\newDB.db";
             Database.newDatabase(newDB);
-            SQLiteConnection conn = Database.dbConnection;
-
+            
             // Act
-            Categories categories = new Categories(conn, true);
+            Categories categories = new Categories(Database.dbConnection, true);
 
             // Assert 
             Assert.IsType<Categories>(categories);
@@ -43,10 +49,10 @@ namespace CalendarCodeTests
             String folder = TestConstants.GetSolutionDir();
             String newDB = $"{folder}\\newDB.db";
             Database.newDatabase(newDB);
-            SQLiteConnection conn = Database.dbConnection;
+       
 
             // Act
-            Categories categories = new Categories(conn, true);
+            Categories categories = new Categories(Database.dbConnection, true);
 
             // Assert 
             Assert.False(categories.List().Count == 0, "Non zero categories");
@@ -62,10 +68,10 @@ namespace CalendarCodeTests
             String folder = TestConstants.GetSolutionDir();
             String existingDB = $"{folder}\\{TestConstants.testDBInputFile}";
             Database.existingDatabase(existingDB);
-            SQLiteConnection conn = Database.dbConnection;
+          
 
             // Act
-            Categories categories = new Categories(conn, false);
+            Categories categories = new Categories(Database.dbConnection, false);
             List<Category> list = categories.List();
             Category firstCategory = list[0];
 
@@ -85,8 +91,7 @@ namespace CalendarCodeTests
             String folder = TestConstants.GetSolutionDir();
             String newDB = $"{folder}\\{TestConstants.testDBInputFile}";
             Database.existingDatabase(newDB);
-            SQLiteConnection conn = Database.dbConnection;
-            Categories categories = new Categories(conn, false);
+            Categories categories = new Categories(Database.dbConnection, false);
 
             // Act
             List<Category> list = categories.List();
@@ -105,11 +110,10 @@ namespace CalendarCodeTests
             // Arrange
             String folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_categories.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             Database.existingDatabase(messyDB);
-            SQLiteConnection conn = Database.dbConnection;
-            Categories categories = new Categories(conn, false);
+            Categories categories = new Categories(Database.dbConnection, false);
             string descr = "New Category";
             Category.CategoryType type = Category.CategoryType.Event;
 
@@ -119,9 +123,10 @@ namespace CalendarCodeTests
             int sizeOfList = categories.List().Count;
 
             // Assert
-            Assert.Equal(numberOfCategoriesInFile + 1, sizeOfList);
+            Assert.Equal(numberOfCategoriesInFile +1  , sizeOfList);
             Assert.Equal(descr, categoriesList[sizeOfList - 1].Description);
 
+           
         }
 
         // ========================================================================
@@ -132,12 +137,11 @@ namespace CalendarCodeTests
             // Arrange
             String folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_categories.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             Database.existingDatabase(messyDB);
-            SQLiteConnection conn = Database.dbConnection;
-            Categories categories = new Categories(conn, false);
-            int IdToDelete = 3;
+            Categories categories = new Categories(Database.dbConnection, false);
+            int IdToDelete = categories.List()[0].Id;
 
             // Act
             categories.Delete(IdToDelete);
@@ -159,11 +163,10 @@ namespace CalendarCodeTests
             // Arrange
             String folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messyDB";
+            String messyDB = $"{folder}\\messy_categories.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             Database.existingDatabase(messyDB);
-            SQLiteConnection conn = Database.dbConnection;
-            Categories categories = new Categories(conn, false);
+            Categories categories = new Categories(Database.dbConnection, false);
             int IdToDelete = 9999;
             int sizeOfList = categories.List().Count;
 
@@ -190,8 +193,7 @@ namespace CalendarCodeTests
             String folder = TestConstants.GetSolutionDir();
             String newDB = $"{folder}\\{TestConstants.testDBInputFile}";
             Database.existingDatabase(newDB);
-            SQLiteConnection conn = Database.dbConnection;
-            Categories categories = new Categories(conn, false);
+            Categories categories = new Categories(Database.dbConnection, false);
             int catID = 7;
 
             // Act
@@ -212,8 +214,7 @@ namespace CalendarCodeTests
             String folder = TestConstants.GetSolutionDir();
             String newDB = $"{folder}\\newDB.db";
             Database.newDatabase(newDB);
-            SQLiteConnection conn = Database.dbConnection;
-            Categories categories = new Categories(conn, true);
+            Categories categories = new Categories(Database.dbConnection, true);
             List<Category> originalList = categories.List();
 
             // modify list of categories
@@ -236,31 +237,33 @@ namespace CalendarCodeTests
             }
 
            
+
+
         }
 
         // ========================================================================
 
-    //    [Fact]
-    //    public void CategoriesMethod_UpdateCategory()
-    //    {
-    //        // Arrange
-    //        String folder = TestConstants.GetSolutionDir();
-    //        String newDB = $"{folder}\\newDB.db";
-    //        Database.newDatabase(newDB);
-    //        SQLiteConnection conn = Database.dbConnection;
-    //        Categories categories = new Categories(conn, true);
-    //        String newDescr = "Shopping";
-    //        int id = 11;
+        //    [Fact]
+        //    public void CategoriesMethod_UpdateCategory()
+        //    {
+        //        // Arrange
+        //        String folder = TestConstants.GetSolutionDir();
+        //        String newDB = $"{folder}\\newDB.db";
+        //        Database.newDatabase(newDB);
+        //        SQLiteConnection conn = Database.dbConnection;
+        //        Categories categories = new Categories(conn, true);
+        //        String newDescr = "Shopping";
+        //        int id = 11;
 
-    //        // Act
-    //        categories.UpdateProperties(id,newDescr, Category.CategoryType.Event);
-    //        Category category = categories.GetCategoryFromId(id);
+        //        // Act
+        //        categories.UpdateProperties(id,newDescr, Category.CategoryType.Event);
+        //        Category category = categories.GetCategoryFromId(id);
 
-    //        // Assert 
-    //        Assert.Equal(newDescr, category.Description);
-    //        Assert.Equal(Category.CategoryType.Event, category.Type);
+        //        // Assert 
+        //        Assert.Equal(newDescr, category.Description);
+        //        Assert.Equal(Category.CategoryType.Event, category.Type);
 
-    //    }
+        //    }
     }
 }
 

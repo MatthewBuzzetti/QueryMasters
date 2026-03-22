@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Data.SQLite;
 using System.IO;
 using System.Linq;
 
@@ -185,27 +186,23 @@ namespace Calendar
         /// Events: 15
         /// Total calendar items: 15
         /// </code>
-        public HomeCalendar(String databaseFile, String eventsXMLFile, bool newDB = false)
+        public HomeCalendar(string databaseFile, bool newDB = false)
         {
-            // if database exists, and user doesn't want a new database, open existing DB
-            if (!newDB && File.Exists(databaseFile))
+            // Open or create database
+            if (newDB || !File.Exists(databaseFile))
+            {
+                Database.newDatabase(databaseFile);
+            }
+            else
             {
                 Database.existingDatabase(databaseFile);
             }
 
-            // file did not exist, or user wants a new database, so open NEW DB
-            else
-            {
-                Database.newDatabase(databaseFile);
-                newDB = true;
-            }
-
-            // create the category object
+            // Initialize Categories from database
             _categories = new Categories(Database.dbConnection, newDB);
 
-            // create the _events course
-            //_events = new Events(_c);
-            //_events.ReadFromFile(eventsXMLFile);
+            // Initialize Events from database
+            _events = new Events(Database.dbConnection);
         }
 
         #region OpenNewAndSave
@@ -372,47 +369,75 @@ namespace Calendar
             // ------------------------------------------------------------------------
             // return joined list within time frame
             // ------------------------------------------------------------------------
-            Start = Start ?? new DateTime(1900, 1, 1);
-            End = End ?? new DateTime(2500, 1, 1);
+            // Set defaults for null dates
+            DateTime startDate = Start ?? new DateTime(1900, 1, 1);
+            DateTime endDate = End ?? new DateTime(2500, 1, 1);
 
-            if (Start > End)
+            List<CalendarItem> items = new List<CalendarItem>();
+            double runningBusyTime = 0;
+
+            // Build SQL query with JOIN to get category information
+            string sql = @"
+                SELECT e.Id, e.StartDateTime, e.Details, e.DurationInMinutes, e.CategoryId,
+                       c.Description as CategoryDescription, ct.Type as CategoryType
+                FROM events e
+                JOIN categories c ON e.CategoryId = c.Id
+                JOIN categoryTypes ct ON c.TypeId = ct.Id
+                WHERE e.StartDateTime >= @startDate AND e.StartDateTime <= @endDate";
+
+            // Add category filter if needed
+            if (FilterFlag)
             {
-                throw new ArgumentException("Start date cannot be later than End date");
+                sql += " AND e.CategoryId = @categoryId";
             }
 
-            var query =  from c in _categories.List()
-                        join e in _events.List() on c.Id equals e.Category
-                        where e.StartDateTime >= Start && e.StartDateTime <= End
-                        select new { CatId = c.Id, EventId = e.Id, e.StartDateTime, Category = c.Description, e.Details, e.DurationInMinutes, CategoryType = c.Type };
+            sql += " ORDER BY e.StartDateTime";
 
-            // ------------------------------------------------------------------------
-            // create a CalendarItem list with totals,
-            // ------------------------------------------------------------------------
-            List<CalendarItem> items = new List<CalendarItem>();
-            Double totalBusyTime = 0;
+            using var cmd = new SQLiteCommand(sql, (SQLiteConnection)Database.dbConnection);
+            cmd.Parameters.AddWithValue("@startDate", startDate.ToString("yyyy-MM-dd HH:mm:ss"));
+            cmd.Parameters.AddWithValue("@endDate", endDate.ToString("yyyy-MM-dd HH:mm:ss"));
 
-            foreach (var e in query.OrderBy(q => q.StartDateTime))
+            if (FilterFlag)
             {
-                // filter out unwanted categories if filter flag is on
-                if (FilterFlag && CategoryID != e.CatId)
-                {
-                    continue;
-                }
+                cmd.Parameters.AddWithValue("@categoryId", CategoryID);
+            }
 
-                // keep track of running totals
-                if (e.CategoryType != Category.CategoryType.Availability)
-                    totalBusyTime = totalBusyTime + e.DurationInMinutes;
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                int eventId = reader.GetInt32(0);
+                DateTime startDateTime = DateTime.Parse(reader.GetString(1));
+                string details = reader.IsDBNull(2) ? null : reader.GetString(2);
+                double duration = reader.GetDouble(3);
+                int categoryId = reader.GetInt32(4);
+                string categoryDescription = reader.GetString(5);
+                string categoryTypeString = reader.GetString(6);
+
+                // Parse category type
+                Category.CategoryType categoryType = categoryTypeString switch
+                {
+                    "AllDayEvent" => Category.CategoryType.AllDayEvent,
+                    "Holiday" => Category.CategoryType.Holiday,
+                    "Availability" => Category.CategoryType.Availability,
+                    _ => Category.CategoryType.Event
+                };
+
+                // Calculate running busy time (exclude Availability)
+                if (categoryType != Category.CategoryType.Availability)
+                {
+                    runningBusyTime += duration;
+                }
 
                 items.Add(new CalendarItem
                 {
-                    CategoryID = e.CatId,
-                    EventID = e.EventId,
-                    ShortDescription = e.Details,
-                    StartDateTime = e.StartDateTime,
-                    DurationInMinutes = e.DurationInMinutes,
-                    Category = e.Category,
-                    BusyTime = totalBusyTime,
-                    CategoryType = e.CategoryType
+                    EventID = eventId,
+                    CategoryID = categoryId,
+                    StartDateTime = startDateTime,
+                    DurationInMinutes = duration,
+                    ShortDescription = details,
+                    Category = categoryDescription,
+                    CategoryType = categoryType,
+                    BusyTime = runningBusyTime
                 });
             }
 
@@ -549,37 +574,43 @@ namespace Calendar
             // -----------------------------------------------------------------------
             // get all items first
             // -----------------------------------------------------------------------
-            List<CalendarItem> items = GetCalendarItems(Start, End, FilterFlag, CategoryID);
+            List<CalendarItem> filteredItems = GetCalendarItems(Start, End, FilterFlag, CategoryID);
 
-            // -----------------------------------------------------------------------
-            // Group by year/month
-            // -----------------------------------------------------------------------
-            var GroupedByMonth = items.GroupBy(c => c.StartDateTime.Year.ToString("D4") + "/" + c.StartDateTime.Month.ToString("D2"));
+            //new format
+            var groupedByMonth = filteredItems.GroupBy(item =>$"{item.StartDateTime.Year:D4}/{item.StartDateTime.Month:D2}");
 
-            // -----------------------------------------------------------------------
-            // create new list
-            // -----------------------------------------------------------------------
             var summary = new List<CalendarItemsByMonth>();
-            foreach (var MonthGroup in GroupedByMonth)
-            {
-                // calculate totalBusyTime for this month, and create list of items
-                double total = 0;
-                var itemsList = new List<CalendarItem>();
-                foreach (var item in MonthGroup)
-                {
-                    // only count durations for non-availability items
-                    if (item.CategoryType != Category.CategoryType.Availability)
-                        total = total + item.DurationInMinutes;
 
-                    itemsList.Add(item);
+            foreach (var monthGroup in groupedByMonth.OrderBy(g => g.Key))
+            {
+                string monthIdentifier = monthGroup.Key;
+                double runningBusyTime = 0;  // Reset per month
+                List<CalendarItem> items = new List<CalendarItem>();
+
+                foreach (var e in monthGroup.OrderBy(q => q.StartDateTime))
+                {
+                    if (e.CategoryType != Category.CategoryType.Availability)
+                        runningBusyTime += e.DurationInMinutes;
+
+                    // Create new CalendarItem with month-specific BusyTime
+                    items.Add(new CalendarItem
+                    {
+                        EventID = e.EventID,
+                        CategoryID = e.CategoryID,
+                        StartDateTime = e.StartDateTime,
+                        DurationInMinutes = e.DurationInMinutes,
+                        ShortDescription = e.ShortDescription,
+                        Category = e.Category,
+                        CategoryType = e.CategoryType,
+                        BusyTime = runningBusyTime 
+                    });
                 }
 
-                // Add new CalendarItemsByMonth to our list
                 summary.Add(new CalendarItemsByMonth
                 {
-                    Month = MonthGroup.Key,
-                    Items = itemsList,
-                    TotalBusyTime = total
+                    Month = monthIdentifier,
+                    Items = items,
+                    TotalBusyTime = runningBusyTime
                 });
             }
 
