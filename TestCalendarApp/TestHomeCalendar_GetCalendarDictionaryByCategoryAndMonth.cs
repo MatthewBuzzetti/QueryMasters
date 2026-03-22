@@ -63,15 +63,29 @@ namespace CalendarCodeTests
             Dictionary<string,object> firstRecordTest = calendarItemsByCategoryAndMonth[0];
 
             _output.WriteLine("=== EXPECTED KEYS ===");
-            foreach (var key in firstRecord.Keys)
+            foreach (var kvp in firstRecord)
             {
-                _output.WriteLine($"{key}: {firstRecord[key]}");
+                if (kvp.Value is List<CalendarItem> expectedItems)
+                {
+                    _output.WriteLine($"Key: {kvp.Key}");
+                    foreach (var item in expectedItems)
+                    {
+                        _output.WriteLine($"  EventID: {item.EventID}, CategoryID: {item.CategoryID}, Duration: {item.DurationInMinutes}, BusyTime: {item.BusyTime}");
+                    }
+                }
             }
 
-            _output.WriteLine("\n=== ACTUAL KEYS ===");
-            foreach (var key in firstRecordTest.Keys)
+            _output.WriteLine("\n=== ACTUAL ITEMS ===");
+            foreach (var kvp in firstRecordTest)
             {
-                _output.WriteLine($"{key}: {firstRecordTest[key]}");
+                if (kvp.Value is List<CalendarItem> actualItems)
+                {
+                    _output.WriteLine($"Key: {kvp.Key}");
+                    foreach (var item in actualItems)
+                    {
+                        _output.WriteLine($"  EventID: {item.EventID}, CategoryID: {item.CategoryID}, Duration: {item.DurationInMinutes}, BusyTime: {item.BusyTime}");
+                    }
+                }
             }
 
 

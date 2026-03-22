@@ -10,12 +10,13 @@ namespace CalendarCodeTests
     public class TestConstants
     {
 
-        private static Event Event1 = new Event(1, new DateTime(2018, 1, 10), 3, 40, "App Dev Homework");
+        private static Event Event1 = new Event(2, new DateTime(2018, 1, 10), 3, 40, "App Dev Homework");
         private static CalendarItem CalendarItem1 = new CalendarItem
         {
             CategoryID = Event1.Category,
             EventID = Event1.Id,
-            DurationInMinutes = Event1.DurationInMinutes
+            DurationInMinutes = Event1.DurationInMinutes,
+            BusyTime = 40  
         };
 
         private static Event Event2 = new Event(2, new DateTime(2020, 1, 9), 9, 1440, "Honolulu");
@@ -43,12 +44,13 @@ namespace CalendarCodeTests
         };
 
 
-        private static Event Event5 = new Event(5, new DateTime(2020, 1, 11, 7, 30, 0), 2, 15, "staff meeting");
+        private static Event Event5 = new Event(4, new DateTime(2020, 1, 11, 7, 30, 0), 10, 15, "staff meeting");
         private static CalendarItem CalendarItem5 = new CalendarItem
         {
             CategoryID = Event5.Category,
             EventID = Event5.Id,
-            DurationInMinutes = Event5.DurationInMinutes
+            DurationInMinutes = Event5.DurationInMinutes,
+            BusyTime = 115 
         };
 
         private static CalendarItem CalendarItem6 = new CalendarItem
@@ -67,20 +69,22 @@ namespace CalendarCodeTests
         };
 
 
-        private static Event Event8 = new Event(8, new DateTime(2018, 1, 11, 10, 15, 0), 2, 60, "Sprint retrospective");
+        private static Event Event8 = new Event(7, new DateTime(2018, 1, 11, 10, 15, 0), 10, 60, "Sprint retrospective");
         private static CalendarItem CalendarItem8 = new CalendarItem
         {
             CategoryID = Event8.Category,
             EventID = Event8.Id,
-            DurationInMinutes = Event8.DurationInMinutes
+            DurationInMinutes = Event8.DurationInMinutes,
+            BusyTime = 100 
         };
 
-        private static Event Event9 = new Event(9, new DateTime(2019, 1, 11, 9, 30, 0), 2, 60, "training");
+        private static Event Event9 = new Event(8, new DateTime(2019, 1, 11, 9, 30, 0), 10, 60, "training");
         private static CalendarItem CalendarItem9 = new CalendarItem
         {
-            CategoryID = 2,
-            EventID = 9,
-            DurationInMinutes = 60
+            CategoryID = 10,
+            EventID = 8,
+            DurationInMinutes = 60,
+            BusyTime = 60
         };
         public static int numberOfCategoriesInFile = 13;
         public static String testCategoriesInputFile = "test_categories.cats";

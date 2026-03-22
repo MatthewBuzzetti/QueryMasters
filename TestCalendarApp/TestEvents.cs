@@ -11,7 +11,7 @@ namespace CalendarCodeTests
         int numberOfEventsInFile = TestConstants.numberOfEventsInFile;
         String testInputFile = TestConstants.testEventsInputFile;
         int maxIDInEventFile = TestConstants.maxIDInEventFile;
-        Event firstEventInFile = new Event(2, new DateTime(2021, 1, 9), 9, 1440.0, "Honolulu");
+        Event firstEventInFile = new Event(1, new DateTime(2021, 1, 9), 6, 1440.0, "Honolulu");
 
 
         // ========================================================================

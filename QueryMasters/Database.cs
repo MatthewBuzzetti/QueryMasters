@@ -104,7 +104,7 @@ namespace Calendar
                 {
                             ("School", 1),
                             ("Personal", 1),
-                            ("VideoGames", 1),
+                            ("Fun", 1),
                             ("Medical", 1),
                             ("Sleep", 1),
                             ("Vacation", 2),
