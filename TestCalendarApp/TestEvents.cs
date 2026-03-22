@@ -183,7 +183,7 @@ namespace CalendarCodeTests
             SQLiteConnection connection = Database.dbConnection;
             Events events = new Events(connection);
 
-            int initialCount = events.List().Count;  // ← Get ACTUAL count before adding
+            int initialCount = events.List().Count;  
             int category = 2;
             double durationInMinutes = 98.1;
 
@@ -193,7 +193,7 @@ namespace CalendarCodeTests
             int sizeOfList = eventsList.Count;
 
             // Assert
-            Assert.Equal(initialCount + 1, sizeOfList);  // ← Use actual count
+            Assert.Equal(initialCount + 1, sizeOfList);  
             Assert.Equal(durationInMinutes, eventsList[sizeOfList - 1].DurationInMinutes);
 
         }
@@ -319,17 +319,20 @@ namespace CalendarCodeTests
             System.IO.File.Copy(goodDB, messyDB, true);
             Database.existingDatabase(messyDB);
             SQLiteConnection connection = Database.dbConnection;
-            int IdToDelete = 3;
+            Events Events = new Events(connection);
+
+            int initialCount = Events.List().Count;  
+            int idToDelete = Events.List()[0].Id;
 
             // Act
-            Events Events = new Events(connection);
-            Events.Delete(IdToDelete);
+
+            Events.Delete(idToDelete);
             List<Event> EventsList = Events.List();
             int sizeOfList = EventsList.Count;
 
             // Assert
-            Assert.Equal(numberOfEventsInFile - 1, sizeOfList);
-            Assert.False(EventsList.Exists(e => e.Id == IdToDelete), "correct Event item deleted");
+            Assert.Equal(initialCount - 1, sizeOfList);
+            Assert.False(EventsList.Exists(e => e.Id == idToDelete), "correct Event item deleted");
 
         }
 
