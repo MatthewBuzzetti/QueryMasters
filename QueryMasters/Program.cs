@@ -14,7 +14,9 @@ namespace QueryMasters
             // REBUILD testDBInput.db - Run this once, then comment it out
             // ===================================================================
 
-            string testDBPath = "testDBInput.db";
+            string solutionDir = @"C:\Users\matth\source\repos\QueryMasters\TestCalendarApp";
+            string testDBPath = System.IO.Path.Combine(solutionDir, "testDBInput.db");
+            Console.WriteLine($"Creating database at: {testDBPath}");
 
             // Delete old database if it exists
             if (System.IO.File.Exists(testDBPath))

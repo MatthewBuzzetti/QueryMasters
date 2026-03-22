@@ -82,7 +82,7 @@ namespace CalendarCodeTests
             EventID = 9,
             DurationInMinutes = 60
         };
-        public static int numberOfCategoriesInFile = 11;
+        public static int numberOfCategoriesInFile = 13;
         public static String testCategoriesInputFile = "test_categories.cats";
         public static String testDBInputFile = "testDBInput.db";
         public static int maxIDInCategoryInFile = 12;
