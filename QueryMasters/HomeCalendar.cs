@@ -574,37 +574,43 @@ namespace Calendar
             // -----------------------------------------------------------------------
             // get all items first
             // -----------------------------------------------------------------------
-            List<CalendarItem> items = GetCalendarItems(Start, End, FilterFlag, CategoryID);
+            List<CalendarItem> filteredItems = GetCalendarItems(Start, End, FilterFlag, CategoryID);
 
-            // -----------------------------------------------------------------------
-            // Group by year/month
-            // -----------------------------------------------------------------------
-            var GroupedByMonth = items.GroupBy(c => c.StartDateTime.Year.ToString("D4") + "/" + c.StartDateTime.Month.ToString("D2"));
+            //new format
+            var groupedByMonth = filteredItems.GroupBy(item => item.StartDateTime.ToString("yyyy/MM"));
 
-            // -----------------------------------------------------------------------
-            // create new list
-            // -----------------------------------------------------------------------
             var summary = new List<CalendarItemsByMonth>();
-            foreach (var MonthGroup in GroupedByMonth)
-            {
-                // calculate totalBusyTime for this month, and create list of items
-                double total = 0;
-                var itemsList = new List<CalendarItem>();
-                foreach (var item in MonthGroup)
-                {
-                    // only count durations for non-availability items
-                    if (item.CategoryType != Category.CategoryType.Availability)
-                        total = total + item.DurationInMinutes;
 
-                    itemsList.Add(item);
+            foreach (var monthGroup in groupedByMonth.OrderBy(g => g.Key))
+            {
+                string monthIdentifier = monthGroup.Key;
+                double runningBusyTime = 0;  // Reset per month
+                List<CalendarItem> items = new List<CalendarItem>();
+
+                foreach (var e in monthGroup.OrderBy(q => q.StartDateTime))
+                {
+                    if (e.CategoryType != Category.CategoryType.Availability)
+                        runningBusyTime += e.DurationInMinutes;
+
+                    // Create new CalendarItem with month-specific BusyTime
+                    items.Add(new CalendarItem
+                    {
+                        EventID = e.EventID,
+                        CategoryID = e.CategoryID,
+                        StartDateTime = e.StartDateTime,
+                        DurationInMinutes = e.DurationInMinutes,
+                        ShortDescription = e.ShortDescription,
+                        Category = e.Category,
+                        CategoryType = e.CategoryType,
+                        BusyTime = runningBusyTime 
+                    });
                 }
 
-                // Add new CalendarItemsByMonth to our list
                 summary.Add(new CalendarItemsByMonth
                 {
-                    Month = MonthGroup.Key,
-                    Items = itemsList,
-                    TotalBusyTime = total
+                    Month = monthIdentifier,
+                    Items = items,
+                    TotalBusyTime = runningBusyTime
                 });
             }
 
