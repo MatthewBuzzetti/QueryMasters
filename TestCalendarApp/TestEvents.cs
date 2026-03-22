@@ -41,9 +41,10 @@ namespace CalendarCodeTests
         {
             // Arrange
             String folder = TestConstants.GetSolutionDir();
-            String existingDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            Database.existingDatabase(existingDB);
-            
+            String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{folder}\\messy_events.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
             Events Events = new Events(Database.dbConnection);
             int initCount = Events.List().Count;
 
@@ -72,10 +73,11 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
-            Database.existingDatabase(existingDB);
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy_events.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
             Events Events = new Events(Database.dbConnection);
-
             int initCount = Events.List().Count;
 
 
@@ -94,8 +96,10 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
-            Database.existingDatabase(existingDB);
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy_events.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
 
             //Act
             Events Events = new Events(Database.dbConnection);
@@ -340,8 +344,10 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
-            Database.existingDatabase(existingDB);
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy_events.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
             Events Events = new Events(Database.dbConnection);
 
             int IdToDelete = 1006;
@@ -369,8 +375,10 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
-            Database.existingDatabase(existingDB);
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy_events.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
             Events Events = new Events(Database.dbConnection);
 
             int IdToDelete = 3;
