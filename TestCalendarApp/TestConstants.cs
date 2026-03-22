@@ -10,7 +10,7 @@ namespace CalendarCodeTests
     public class TestConstants
     {
 
-        private static Event Event1 = new Event(2, new DateTime(2018, 1, 10), 3, 40, "App Dev Homework");
+        private static Event Event1 = new Event(1, new DateTime(2018, 1, 10), 3, 40, "App Dev Homework");
         private static CalendarItem CalendarItem1 = new CalendarItem
         {
             CategoryID = Event1.Category,
@@ -44,13 +44,13 @@ namespace CalendarCodeTests
         };
 
 
-        private static Event Event5 = new Event(4, new DateTime(2020, 1, 11, 7, 30, 0), 10, 15, "staff meeting");
+        private static Event Event5 = new Event(5, new DateTime(2020, 1, 11, 7, 30, 0), 6, 15, "staff meeting");
         private static CalendarItem CalendarItem5 = new CalendarItem
         {
             CategoryID = Event5.Category,
             EventID = Event5.Id,
             DurationInMinutes = Event5.DurationInMinutes,
-            BusyTime = 115 
+            BusyTime = 55 
         };
 
         private static CalendarItem CalendarItem6 = new CalendarItem
@@ -69,13 +69,13 @@ namespace CalendarCodeTests
         };
 
 
-        private static Event Event8 = new Event(7, new DateTime(2018, 1, 11, 10, 15, 0), 10, 60, "Sprint retrospective");
+        private static Event Event8 = new Event(8, new DateTime(2018, 1, 11, 10, 15, 0), 10, 60, "Sprint retrospective");
         private static CalendarItem CalendarItem8 = new CalendarItem
         {
             CategoryID = Event8.Category,
             EventID = Event8.Id,
             DurationInMinutes = Event8.DurationInMinutes,
-            BusyTime = 100 
+            BusyTime = 40 
         };
 
         private static Event Event9 = new Event(8, new DateTime(2019, 1, 11, 9, 30, 0), 10, 60, "training");
