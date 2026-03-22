@@ -185,27 +185,23 @@ namespace Calendar
         /// Events: 15
         /// Total calendar items: 15
         /// </code>
-        public HomeCalendar(String databaseFile, String eventsXMLFile, bool newDB = false)
+        public HomeCalendar(string databaseFile, bool newDB = false)
         {
-            // if database exists, and user doesn't want a new database, open existing DB
-            if (!newDB && File.Exists(databaseFile))
+            // Open or create database
+            if (newDB || !File.Exists(databaseFile))
+            {
+                Database.newDatabase(databaseFile);
+            }
+            else
             {
                 Database.existingDatabase(databaseFile);
             }
 
-            // file did not exist, or user wants a new database, so open NEW DB
-            else
-            {
-                Database.newDatabase(databaseFile);
-                newDB = true;
-            }
-
-            // create the category object
+            // Initialize Categories from database
             _categories = new Categories(Database.dbConnection, newDB);
 
-            // create the _events course
-            //_events = new Events(_c);
-            //_events.ReadFromFile(eventsXMLFile);
+            // Initialize Events from database
+            _events = new Events(Database.dbConnection);
         }
 
         #region OpenNewAndSave

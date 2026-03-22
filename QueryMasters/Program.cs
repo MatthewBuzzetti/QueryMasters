@@ -17,7 +17,7 @@ namespace QueryMasters
         {
             string dbPath = "./calendar.db";
             string eventsPath = "./CalendarApp/test.calendar";
-            HomeCalendar calendar = new HomeCalendar(dbPath, eventsPath, newDB: false);
+            HomeCalendar calendar = new HomeCalendar(dbPath, newDB: false);
 
             bool exit = false;
 
