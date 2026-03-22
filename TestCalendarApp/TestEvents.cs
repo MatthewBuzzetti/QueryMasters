@@ -6,6 +6,7 @@ using System.Data.SQLite;
 
 namespace CalendarCodeTests
 {
+    [Collection("Sequential")]
     public class TestEvents
     {
         int numberOfEventsInFile = TestConstants.numberOfEventsInFile;
