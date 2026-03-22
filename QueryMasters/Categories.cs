@@ -245,15 +245,22 @@ namespace Calendar
             /// </example>
             public void Delete(int id)
             {
-                using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
-                cmd.CommandText = 
-                @"
-                    DELETE FROM events WHERE CategoryId = @id;
-                    DELETE FROM categories WHERE Id = @id;
-                ";
+                // First, check if any events are attached to this category
+                using var checkCmd = new SQLiteCommand((SQLiteConnection)_connection);
+                checkCmd.CommandText = "SELECT COUNT(*) FROM events WHERE CategoryId = @id";
+                checkCmd.Parameters.AddWithValue("@id", id);
+                
+                int eventCount = Convert.ToInt32(checkCmd.ExecuteScalar());
+                if (eventCount > 0)
+                {
+                    throw new InvalidOperationException($"Cannot delete category with Id '{id}' because there are {eventCount} event(s) attached to it.");
+                }
 
-                cmd.Parameters.AddWithValue("@id", id);
-                cmd.ExecuteNonQuery();
+                // If no events are attached, proceed with deleting the category
+                using var deleteCmd = new SQLiteCommand((SQLiteConnection)_connection);
+                deleteCmd.CommandText = "DELETE FROM categories WHERE Id = @id";
+                deleteCmd.Parameters.AddWithValue("@id", id);
+                deleteCmd.ExecuteNonQuery();
             }
 
             // ====================================================================
