@@ -1,6 +1,7 @@
 ﻿using Calendar;
 using System.Reflection.PortableExecutable;
 using System.Text;
+using System.Data.SQLite;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace QueryMasters
@@ -18,68 +19,90 @@ namespace QueryMasters
             string testDBPath = System.IO.Path.Combine(solutionDir, "testDBInput.db");
             Console.WriteLine($"Creating database at: {testDBPath}");
 
-            // Delete old database if it exists
+            // Delete old database
             if (System.IO.File.Exists(testDBPath))
             {
                 System.IO.File.Delete(testDBPath);
+                Console.WriteLine("Deleted old database");
             }
 
-            // Create new database with defaults
+            // Create new database (this creates 9 default categories)
             Database.newDatabase(testDBPath);
+            Console.WriteLine("Created new database with 9 default categories");
 
-            // Add extra categories to match test expectations (12 total)
+            // Add additional categories to get to 13 total
             Categories categories = new Categories(Database.dbConnection, false);
-            categories.Add("Work", Category.CategoryType.Event);           // ID 10
-            categories.Add("Wellness days", Category.CategoryType.Availability); // ID 11
-            categories.Add("Birthdays", Category.CategoryType.Event);      // ID 12
+            categories.Add("Wellness days", Category.CategoryType.Availability); // ID 10
+            categories.Add("Birthdays", Category.CategoryType.Event);      // ID 11
+            categories.Add("Travel days", Category.CategoryType.AllDayEvent); // ID 12
             categories.Add("Non Standard", Category.CategoryType.Event);   // ID 13
 
-            // Now we should have 13 categories (9 defaults + 4 new)
-            // But we need exactly 12, so let's verify
             Console.WriteLine($"Total categories: {categories.List().Count}");
 
-            // Add test events
-            Events events = new Events(Database.dbConnection);
-
-            // Event ID 2: Honolulu (Vacation)
-            events.Add(new DateTime(2020, 1, 9), 6, 1440, "Honolulu");
-
-            // Event ID 3: App Dev Homework (VideoGames/Fun) - THIS WAS MISSING!
-            events.Add(new DateTime(2018, 1, 10, 10, 0, 0), 3, 40, "App Dev Homework");
-
-            // Event ID 4: On call security
-            events.Add(new DateTime(2020, 1, 20, 11, 0, 0), 7, 180, "On call security");
-
-            // Event ID 5: staff meeting (Work)
-            events.Add(new DateTime(2018, 1, 11, 19, 30, 0), 10, 15, "staff meeting");
-
-            // Event ID 6: New Year's (Canadian Holidays)
-            events.Add(new DateTime(2020, 1, 1), 8, 1440, "New Year's");
-
-            // Event ID 7: Wendy's birthday (Birthdays)
-            events.Add(new DateTime(2020, 1, 12), 12, 1440, "Wendy's birthday");
-
-            // Event ID 8: Sprint retrospective (Work)
-            events.Add(new DateTime(2018, 1, 11, 10, 15, 0), 10, 60, "Sprint retrospective");
-
-            // Event ID 9: training (Work)
-            events.Add(new DateTime(2019, 1, 11, 9, 30, 0), 10, 60, "training");
-
-            Console.WriteLine($"Total events: {events.List().Count}");
-            Console.WriteLine("testDBInput.db has been rebuilt successfully!");
-            Console.WriteLine("\nCategories:");
-            foreach (var cat in categories.List())
+            // Now manually insert events with SPECIFIC IDs
+            using (var cmd = new SQLiteCommand(Database.dbConnection))
             {
-                Console.WriteLine($"  {cat.Id}: {cat.Description} ({cat.Type})");
+                // Event ID 1: Dummy (will be deleted to make next ID start at 2)
+                cmd.CommandText = "INSERT INTO events (Id, StartDateTime, CategoryId, DurationInMinutes, Details) VALUES (1, '2000-01-01', 1, 1, 'dummy')";
+                cmd.ExecuteNonQuery();
+
+                cmd.CommandText = "DELETE FROM events WHERE Id = 1";
+                cmd.ExecuteNonQuery();
+
+                // Event ID 2: Honolulu (Vacation = CategoryID 9 now)
+                cmd.CommandText = "INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) VALUES ('2020-01-09 00:00:00', 9, 1440, 'Honolulu')";
+                cmd.ExecuteNonQuery();
+
+                // Event ID 3: Honolulu Day 2 (Vacation = CategoryID 9)
+                cmd.CommandText = "INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) VALUES ('2020-01-10 00:00:00', 9, 1440, 'Honolulu')";
+                cmd.ExecuteNonQuery();
+
+                // Event ID 4: On call security (On call = CategoryID 7)
+                cmd.CommandText = "INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) VALUES ('2020-01-20 11:00:00', 7, 180, 'On call security')";
+                cmd.ExecuteNonQuery();
+
+                // Event ID 5: staff meeting (Work = CategoryID 6 now)
+                cmd.CommandText = "INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) VALUES ('2018-01-11 19:30:00', 6, 15, 'staff meeting')";
+                cmd.ExecuteNonQuery();
+
+                // Event ID 6: New Year's (Canadian Holidays)
+                cmd.CommandText = "INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) VALUES ('2020-01-01 00:00:00', 8, 1440, 'New Year''s')";
+                cmd.ExecuteNonQuery();
+
+                // Event ID 7: Wendy's birthday (Birthdays)
+                cmd.CommandText = "INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) VALUES ('2020-01-12 00:00:00', 11, 1440, 'Wendy''s birthday')";
+                cmd.ExecuteNonQuery();
+
+                // Event ID 8: Sprint retrospective (Work)
+                cmd.CommandText = "INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) VALUES ('2018-01-11 10:15:00', 10, 60, 'Sprint retrospective')";
+                cmd.ExecuteNonQuery();
+
+                // Event ID 9: training (Work)
+                cmd.CommandText = "INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) VALUES ('2019-01-11 09:30:00', 10, 60, 'training')";
+                cmd.ExecuteNonQuery();
             }
 
+            // But we still need Event ID 1 for the Fun category!
+            // Need to INSERT with explicit ID
+            using (var cmd = new SQLiteCommand(Database.dbConnection))
+            {
+                cmd.CommandText = "INSERT INTO events (Id, StartDateTime, CategoryId, DurationInMinutes, Details) VALUES (1, '2018-01-10 10:00:00', 3, 40, 'App Dev Homework')";
+                cmd.ExecuteNonQuery();
+            }
+
+            // Verify
+            Events events = new Events(Database.dbConnection);
+            Console.WriteLine($"\nTotal events: {events.List().Count}");
             Console.WriteLine("\nEvents:");
             foreach (var evt in events.List())
             {
-                Console.WriteLine($"  {evt.Id}: {evt.StartDateTime:yyyy/MM/dd HH:mm} - {evt.Details} (Cat {evt.Category})");
+                Console.WriteLine($"  ID {evt.Id}: {evt.StartDateTime:yyyy-MM-dd HH:mm} - {evt.Details} (CategoryId {evt.Category})");
             }
 
             Database.CloseDatabaseAndReleaseFile();
+
+            Console.WriteLine("\n✅ testDBInput.db rebuilt successfully with exact IDs!");
+            Console.WriteLine("Comment out this code and run your tests!");
 
             // ===================================================================
             // Comment out the above code after running once!

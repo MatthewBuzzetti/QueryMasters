@@ -306,6 +306,7 @@ namespace CalendarCodeTests
 
         public static List<Dictionary<string, object>> getCalendarItemsByCategoryAndMonthCat2()
         {
+
             List<Dictionary<string, object>> list = new List<Dictionary<string, object>>();
             List<CalendarItem> CalendarItems = new List<CalendarItem>();
 
