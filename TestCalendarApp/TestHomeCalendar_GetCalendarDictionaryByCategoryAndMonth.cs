@@ -1,9 +1,10 @@
-﻿using System;
-using Xunit;
-using System.IO;
+﻿using Calendar;
+using System;
 using System.Collections.Generic;
-using Calendar;
 using System.Dynamic;
+using System.IO;
+using Xunit;
+using Xunit.Abstractions;
 
 namespace CalendarCodeTests
 {
@@ -11,7 +12,12 @@ namespace CalendarCodeTests
     public class TestHomeCalendar_GetCalendarDictionaryByCategoryAndMonth
     {
         string testInputFile = TestConstants.testEventsInputFile;
+        private readonly ITestOutputHelper _output;
 
+        public TestHomeCalendar_GetCalendarDictionaryByCategoryAndMonth(ITestOutputHelper output)
+        {
+            _output = output;
+        }
         // ========================================================================
         // Get Events By Month Method tests
         // ========================================================================
@@ -55,6 +61,19 @@ namespace CalendarCodeTests
             // Act
             List<Dictionary<string,object>> calendarItemsByCategoryAndMonth = homeCalendar.GetCalendarDictionaryByCategoryAndMonth(null, null, false, 9);
             Dictionary<string,object> firstRecordTest = calendarItemsByCategoryAndMonth[0];
+
+            _output.WriteLine("=== EXPECTED KEYS ===");
+            foreach (var key in firstRecord.Keys)
+            {
+                _output.WriteLine($"{key}: {firstRecord[key]}");
+            }
+
+            _output.WriteLine("\n=== ACTUAL KEYS ===");
+            foreach (var key in firstRecordTest.Keys)
+            {
+                _output.WriteLine($"{key}: {firstRecordTest[key]}");
+            }
+
 
             // Assert
             Assert.True(AssertDictionaryForEventByCategoryAndMonthIsOK(firstRecord,firstRecordTest));

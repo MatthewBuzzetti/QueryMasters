@@ -150,7 +150,6 @@ namespace Calendar
         {
             if (_connection != null)
             {
-
                 _connection.Close();
                 _connection.Dispose();
                 _connection = null;

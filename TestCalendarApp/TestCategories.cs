@@ -1,9 +1,11 @@
-﻿using System;
-using Xunit;
-using System.IO;
+﻿using Calendar;
+using Microsoft.VisualStudio.TestPlatform.Utilities;
+using System;
 using System.Collections.Generic;
-using Calendar;
 using System.Data.SQLite;
+using System.IO;
+using Xunit;
+using Xunit.Abstractions;
 
 namespace CalendarCodeTests
 {
@@ -15,7 +17,12 @@ namespace CalendarCodeTests
         Category firstCategoryInFile = TestConstants.firstCategoryInFile;
         int IDWithAllDayEventType = TestConstants.CategoryIDWithAllDayEventType;
         int IDWithAvailabilityType = TestConstants.CategoryIDWithAvailabilityType;
+        private readonly ITestOutputHelper _output;
 
+        public TestCategories(ITestOutputHelper output)
+        {
+            _output = output;
+        }
         // ========================================================================
 
         [Fact]
@@ -116,9 +123,10 @@ namespace CalendarCodeTests
             int sizeOfList = categories.List().Count;
 
             // Assert
-            Assert.Equal(numberOfCategoriesInFile + 1, sizeOfList);
+            Assert.Equal(numberOfCategoriesInFile +1  , sizeOfList);
             Assert.Equal(descr, categoriesList[sizeOfList - 1].Description);
 
+           
         }
 
         // ========================================================================
@@ -133,7 +141,7 @@ namespace CalendarCodeTests
             System.IO.File.Copy(goodDB, messyDB, true);
             Database.existingDatabase(messyDB);
             Categories categories = new Categories(Database.dbConnection, false);
-            int IdToDelete = 3;
+            int IdToDelete = categories.List()[0].Id;
 
             // Act
             categories.Delete(IdToDelete);
@@ -229,31 +237,33 @@ namespace CalendarCodeTests
             }
 
            
+
+
         }
 
         // ========================================================================
 
-    //    [Fact]
-    //    public void CategoriesMethod_UpdateCategory()
-    //    {
-    //        // Arrange
-    //        String folder = TestConstants.GetSolutionDir();
-    //        String newDB = $"{folder}\\newDB.db";
-    //        Database.newDatabase(newDB);
-    //        SQLiteConnection conn = Database.dbConnection;
-    //        Categories categories = new Categories(conn, true);
-    //        String newDescr = "Shopping";
-    //        int id = 11;
+        //    [Fact]
+        //    public void CategoriesMethod_UpdateCategory()
+        //    {
+        //        // Arrange
+        //        String folder = TestConstants.GetSolutionDir();
+        //        String newDB = $"{folder}\\newDB.db";
+        //        Database.newDatabase(newDB);
+        //        SQLiteConnection conn = Database.dbConnection;
+        //        Categories categories = new Categories(conn, true);
+        //        String newDescr = "Shopping";
+        //        int id = 11;
 
-    //        // Act
-    //        categories.UpdateProperties(id,newDescr, Category.CategoryType.Event);
-    //        Category category = categories.GetCategoryFromId(id);
+        //        // Act
+        //        categories.UpdateProperties(id,newDescr, Category.CategoryType.Event);
+        //        Category category = categories.GetCategoryFromId(id);
 
-    //        // Assert 
-    //        Assert.Equal(newDescr, category.Description);
-    //        Assert.Equal(Category.CategoryType.Event, category.Type);
+        //        // Assert 
+        //        Assert.Equal(newDescr, category.Description);
+        //        Assert.Equal(Category.CategoryType.Event, category.Type);
 
-    //    }
+        //    }
     }
 }
 

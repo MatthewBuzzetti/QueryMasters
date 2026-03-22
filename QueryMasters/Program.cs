@@ -9,7 +9,79 @@ namespace QueryMasters
     {
         static void Main(string[] args)
         {
-            Menu();
+            //Menu();
+            // ===================================================================
+            // REBUILD testDBInput.db - Run this once, then comment it out
+            // ===================================================================
+
+            string testDBPath = "testDBInput.db";
+
+            // Delete old database if it exists
+            if (System.IO.File.Exists(testDBPath))
+            {
+                System.IO.File.Delete(testDBPath);
+            }
+
+            // Create new database with defaults
+            Database.newDatabase(testDBPath);
+
+            // Add extra categories to match test expectations (12 total)
+            Categories categories = new Categories(Database.dbConnection, false);
+            categories.Add("Work", Category.CategoryType.Event);           // ID 10
+            categories.Add("Wellness days", Category.CategoryType.Availability); // ID 11
+            categories.Add("Birthdays", Category.CategoryType.Event);      // ID 12
+            categories.Add("Non Standard", Category.CategoryType.Event);   // ID 13
+
+            // Now we should have 13 categories (9 defaults + 4 new)
+            // But we need exactly 12, so let's verify
+            Console.WriteLine($"Total categories: {categories.List().Count}");
+
+            // Add test events
+            Events events = new Events(Database.dbConnection);
+
+            // Event ID 2: Honolulu (Vacation)
+            events.Add(new DateTime(2020, 1, 9), 6, 1440, "Honolulu");
+
+            // Event ID 3: App Dev Homework (VideoGames/Fun) - THIS WAS MISSING!
+            events.Add(new DateTime(2018, 1, 10, 10, 0, 0), 3, 40, "App Dev Homework");
+
+            // Event ID 4: On call security
+            events.Add(new DateTime(2020, 1, 20, 11, 0, 0), 7, 180, "On call security");
+
+            // Event ID 5: staff meeting (Work)
+            events.Add(new DateTime(2018, 1, 11, 19, 30, 0), 10, 15, "staff meeting");
+
+            // Event ID 6: New Year's (Canadian Holidays)
+            events.Add(new DateTime(2020, 1, 1), 8, 1440, "New Year's");
+
+            // Event ID 7: Wendy's birthday (Birthdays)
+            events.Add(new DateTime(2020, 1, 12), 12, 1440, "Wendy's birthday");
+
+            // Event ID 8: Sprint retrospective (Work)
+            events.Add(new DateTime(2018, 1, 11, 10, 15, 0), 10, 60, "Sprint retrospective");
+
+            // Event ID 9: training (Work)
+            events.Add(new DateTime(2019, 1, 11, 9, 30, 0), 10, 60, "training");
+
+            Console.WriteLine($"Total events: {events.List().Count}");
+            Console.WriteLine("testDBInput.db has been rebuilt successfully!");
+            Console.WriteLine("\nCategories:");
+            foreach (var cat in categories.List())
+            {
+                Console.WriteLine($"  {cat.Id}: {cat.Description} ({cat.Type})");
+            }
+
+            Console.WriteLine("\nEvents:");
+            foreach (var evt in events.List())
+            {
+                Console.WriteLine($"  {evt.Id}: {evt.StartDateTime:yyyy/MM/dd HH:mm} - {evt.Details} (Cat {evt.Category})");
+            }
+
+            Database.CloseDatabaseAndReleaseFile();
+
+            // ===================================================================
+            // Comment out the above code after running once!
+            // ===================================================================
         }
 
 
