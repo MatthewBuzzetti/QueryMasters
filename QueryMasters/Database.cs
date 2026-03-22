@@ -1,85 +1,42 @@
 using System.Data.SQLite;
 
+
+
 namespace Calendar
 {
     public class Database
     {
-        private static readonly object _lock = new object();
-        private static SQLiteConnection _connection;
 
-        public static SQLiteConnection dbConnection
-        {
-            get { return _connection; }
-        }
+        public static SQLiteConnection dbConnection { get { return _connection; } }
+        private static SQLiteConnection _connection;
 
         // ===================================================================
         // create and open a new database
         // ===================================================================
         public static void newDatabase(string filename)
         {
-            lock (_lock)
+            CloseDatabaseAndReleaseFile();
+
+            if (File.Exists(filename))
             {
-                CloseDatabaseAndReleaseFile();
-
-                if (File.Exists(filename))
-                {
-                    File.Delete(filename);
-                }
-
-                SQLiteConnection.CreateFile(filename);
-
-                string connectionString = $"Data Source={filename}; Foreign Keys=1";
-                _connection = new SQLiteConnection(connectionString);
-                _connection.Open();
-
-                CreateTables();
-                InsertDefaultCategoryTypes();
-                InsertDefaultCategories();
+                File.Delete(filename);
             }
+
+            SQLiteConnection.CreateFile(filename);
+
+            string connectionString = $"Data Source={filename}; Foreign Keys=1";
+            _connection = new SQLiteConnection(connectionString);
+            _connection.Open();
+
+            CreateTables();
+            InsertDefaultCategoryTypes();
+            InsertDefaultCategories();
+
         }
 
-        // ===================================================================
-        // open an existing database
-        // ===================================================================
-        public static void existingDatabase(string filename)
-        {
-            lock (_lock)
-            {
-                CloseDatabaseAndReleaseFile();
-
-                if (!File.Exists(filename))
-                    throw new FileNotFoundException($"File {filename} does not exist");
-
-                string connectionString = $"Data Source={filename}; Foreign Keys=1";
-                _connection = new SQLiteConnection(connectionString);
-                _connection.Open();
-            }
-        }
-
-        // ===================================================================
-        // close existing database, wait for garbage collector to
-        // release the lock before continuing
-        // ===================================================================
-        static public void CloseDatabaseAndReleaseFile()
-        {
-            if (_connection != null)
-            {
-                // Close without nulling — prevents NullReferenceException races
-                // on the static field between sequential tests
-                _connection.Close();
-                _connection.Dispose();
-                _connection = null;
-
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
-            }
-        }
-
-        // ===================================================================
-        // private helpers
-        // ===================================================================
         private static void CreateTables()
         {
+            // Create categoryTypes table
             using (var cmd = new SQLiteCommand(_connection))
             {
                 cmd.CommandText = @"
@@ -90,6 +47,7 @@ namespace Calendar
                 cmd.ExecuteNonQuery();
             }
 
+            // Create categories table
             using (var cmd = new SQLiteCommand(_connection))
             {
                 cmd.CommandText = @"
@@ -124,6 +82,7 @@ namespace Calendar
                 cmd.CommandText = "INSERT INTO categoryTypes (Type) VALUES (@type)";
                 cmd.Parameters.Add("@type", System.Data.DbType.String);
 
+
                 string[] types = { "Event", "AllDayEvent", "Holiday", "Availability" };
                 foreach (string type in types)
                 {
@@ -143,16 +102,16 @@ namespace Calendar
 
                 var defaults = new[]
                 {
-                    ("School", 1),            // ID 1: Event
-                    ("Personal", 1),          // ID 2: Event
-                    ("Fun", 1),               // ID 3: Event
-                    ("Medical", 1),           // ID 4: Event
-                    ("Sleep", 1),             // ID 5: Event
-                    ("Work", 1),              // ID 6: Event
-                    ("On call", 4),           // ID 7: Availability
-                    ("Canadian Holidays", 3), // ID 8: Holiday
-                    ("Vacation", 3)           // ID 9: Holiday
-                };
+                            ("School", 1),           // ID 1: Event
+                            ("Personal", 1),         // ID 2: Event
+                            ("Fun", 1),              // ID 3: Event
+                            ("Medical", 1),          // ID 4: Event
+                            ("Sleep", 1),            // ID 5: Event
+                            ("Work", 1),             // ID 6: Event - CHANGED from "Vacation"
+                            ("On call", 4),          // ID 7: Availability - CHANGED from "Travel days"
+                            ("Canadian Holidays", 3),// ID 8: Holiday
+                            ("Vacation", 3)          // ID 9: Holiday - MOVED from ID 6 to ID 9
+                        };
 
                 foreach (var (description, typeId) in defaults)
                 {
@@ -162,5 +121,43 @@ namespace Calendar
                 }
             }
         }
+        // ===================================================================
+        // open an existing database
+        // ===================================================================
+        public static void existingDatabase(string filename)
+        {
+
+
+            CloseDatabaseAndReleaseFile();
+
+            if (!File.Exists(filename))
+                throw new FileNotFoundException($"File {filename} does not exist");
+
+            string connectionString = $"Data Source={filename}; Foreign Keys=1";
+            _connection = new SQLiteConnection(connectionString);
+            _connection.Open();
+
+        }
+
+
+
+
+        // ===================================================================
+        // close existing database, wait for garbage collector to
+        // release the lock before continuing
+        // ===================================================================
+        static public void CloseDatabaseAndReleaseFile()
+        {
+            if (_connection != null)
+            {
+                _connection.Close();
+                _connection.Dispose();
+                _connection = null;
+
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+        }
     }
+
 }
