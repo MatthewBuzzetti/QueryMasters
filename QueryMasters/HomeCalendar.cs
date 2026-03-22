@@ -642,45 +642,6 @@ namespace Calendar
             }
 
             return groupByMonth;
-
-            //// -----------------------------------------------------------------------
-            //// get all items first
-            //// -----------------------------------------------------------------------
-            //List<CalendarItem> items = GetCalendarItems(Start, End, FilterFlag, CategoryID);
-
-        // -----------------------------------------------------------------------
-        // Group by year/month
-        // -----------------------------------------------------------------------
-        //var GroupedByMonth = items.GroupBy(c => c.StartDateTime.Year.ToString("D4") + "/" + c.StartDateTime.Month.ToString("D2"));
-
-        //// -----------------------------------------------------------------------
-        //// create new list
-        //// -----------------------------------------------------------------------
-        //var summary = new List<CalendarItemsByMonth>();
-        //foreach (var MonthGroup in GroupedByMonth)
-        //{
-        //    // calculate totalBusyTime for this month, and create list of items
-        //    double total = 0;
-        //    var itemsList = new List<CalendarItem>();
-        //    foreach (var item in MonthGroup)
-        //    {
-        //        // only count durations for non-availability items
-        //        if (item.CategoryType != Category.CategoryType.Availability)
-        //            total = total + item.DurationInMinutes;
-
-        //        itemsList.Add(item);
-        //    }
-
-        //    // Add new CalendarItemsByMonth to our list
-        //    summary.Add(new CalendarItemsByMonth
-        //    {
-        //        Month = MonthGroup.Key,
-        //        Items = itemsList,
-        //        TotalBusyTime = total
-        //    });
-        //}
-
-            return summary;
         }
 
         private class RawCalendarItem
