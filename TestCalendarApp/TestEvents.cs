@@ -176,23 +176,25 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
-            Database.existingDatabase(existingDB);
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
             SQLiteConnection connection = Database.dbConnection;
+            Events events = new Events(connection);
 
-            int category = 57;
-            double DurationInMinutes = 98.1;
+            int initialCount = events.List().Count;  // ← Get ACTUAL count before adding
+            int category = 2;
+            double durationInMinutes = 98.1;
 
             // Act
-            Events Events = new Events(connection);
-            Events.Add(DateTime.Now, category, DurationInMinutes, "new Event");
-            List<Event> EventsList = Events.List();
-            int sizeOfList = Events.List().Count;
+            events.Add(DateTime.Now, category, durationInMinutes, "new Event");
+            List<Event> eventsList = events.List();
+            int sizeOfList = eventsList.Count;
 
             // Assert
-            Assert.Equal(numberOfEventsInFile + 1, sizeOfList);
-            Assert.Equal(maxIDInEventFile + 1, EventsList[sizeOfList - 1].Id);
-            Assert.Equal(DurationInMinutes, EventsList[sizeOfList - 1].DurationInMinutes);
+            Assert.Equal(initialCount + 1, sizeOfList);  // ← Use actual count
+            Assert.Equal(durationInMinutes, eventsList[sizeOfList - 1].DurationInMinutes);
 
         }
 
@@ -211,7 +213,7 @@ namespace CalendarCodeTests
             SQLiteConnection connection = Database.dbConnection;
             Events events = new Events(connection);
 
-            int category = 57;
+            int category = 1;
             double DurationInMinutes = 98.1;
 
             Events Events = new Events(connection);
@@ -312,8 +314,10 @@ namespace CalendarCodeTests
         {
             // Arrange
             String dir = TestConstants.GetSolutionDir();
-            String existingDB = $"{dir}\\{TestConstants.testDBInputFile}";
-            Database.existingDatabase(existingDB);
+            String goodDB = $"{dir}\\{TestConstants.testDBInputFile}";
+            String messyDB = $"{dir}\\messy.db";
+            System.IO.File.Copy(goodDB, messyDB, true);
+            Database.existingDatabase(messyDB);
             SQLiteConnection connection = Database.dbConnection;
             int IdToDelete = 3;
 

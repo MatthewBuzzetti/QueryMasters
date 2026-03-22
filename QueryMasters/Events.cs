@@ -108,6 +108,7 @@ namespace Calendar
         /// </example>
         public void Add(DateTime date, int category, Double duration, String details)
         {
+
             using var cmd = new SQLiteCommand((SQLiteConnection)_connection);
             cmd.CommandText = @"INSERT INTO events (StartDateTime, CategoryId, DurationInMinutes, Details) 
                         VALUES (@StartDateTime, @CategoryId, @DurationInMinutes, @Details)";
@@ -192,7 +193,7 @@ namespace Calendar
             {
                 int id = reader.GetInt32(0);
                 string dateTimeString = reader.GetString(1);
-                string details = reader.IsDBNull(2) ? string.Empty : reader.GetString(2);
+                string details = reader.IsDBNull(2) ? null : reader.GetString(2);
                 double duration = reader.GetDouble(3);
                 int categoryId = reader.GetInt32(4);
 
