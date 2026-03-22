@@ -22,7 +22,7 @@ namespace CalendarCodeTests
             // Arrange
             string folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_bymonth.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
             int maxRecords = TestConstants.CalendarItemsByMonth_MaxRecords;
@@ -59,7 +59,7 @@ namespace CalendarCodeTests
             string folder = TestConstants.GetSolutionDir();
             string inFile = TestConstants.GetSolutionDir() + "\\" + testInputFile;
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_bymonth.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
             int maxRecords = TestConstants.CalendarItemsByMonth_FilteredByCat9_number;
@@ -95,7 +95,7 @@ namespace CalendarCodeTests
             string folder = TestConstants.GetSolutionDir();
             string inFile = TestConstants.GetSolutionDir() + "\\" + testInputFile;
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_bymonth.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
 
@@ -134,7 +134,7 @@ namespace CalendarCodeTests
             string folder = TestConstants.GetSolutionDir();
             string inFile = TestConstants.GetSolutionDir() + "\\" + testInputFile;
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_bymonth.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
 

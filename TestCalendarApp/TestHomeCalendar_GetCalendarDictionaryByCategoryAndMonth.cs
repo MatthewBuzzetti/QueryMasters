@@ -22,7 +22,7 @@ namespace CalendarCodeTests
             // Arrange
             string folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_dictionary.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
 
@@ -45,7 +45,7 @@ namespace CalendarCodeTests
             // Arrange
             string folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_dictionary.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
 
@@ -69,7 +69,7 @@ namespace CalendarCodeTests
             // Arrange
             string folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_dictionary.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
             Dictionary<string, object> totalsRecord = TestConstants.getCalendarItemsByCategoryAndMonthTotalsRecord();
@@ -92,7 +92,7 @@ namespace CalendarCodeTests
             // Arrange
             string folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_dictionary.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
             List<Dictionary<string, object>> expectedResults = TestConstants.getCalendarItemsByCategoryAndMonthCat2();
@@ -118,7 +118,7 @@ namespace CalendarCodeTests
             // Arrange
             string folder = TestConstants.GetSolutionDir();
             String goodDB = $"{folder}\\{TestConstants.testDBInputFile}";
-            String messyDB = $"{folder}\\messy.db";
+            String messyDB = $"{folder}\\messy_homecalendar_dictionary.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
             List<Dictionary<string, object>> expectedResults = TestConstants.getCalendarItemsByCategoryAndMonth2020();
