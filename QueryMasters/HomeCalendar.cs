@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.SQLite;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 
 // ============================================================================
 // (c) Sandy Bultena 2018
@@ -553,46 +555,81 @@ namespace Calendar
             {
                 throw new ArgumentException("Start date cannot be later than End Date");
             }
-            
 
-            // -----------------------------------------------------------------------
-            // get all items first
-            // -----------------------------------------------------------------------
-            List<CalendarItem> items = GetCalendarItems(Start, End, FilterFlag, CategoryID);
+            string query = @"
+                SELECT
+                    e.Id AS EventId, e.StartDateTime, e.DurationInMinuites, e.Details, e.CategoryId, c.Description AS CategoryName, ct.Type AS CategoryType
+                From events e
+                Join categories c ON e.CategoryId = c.Id
+                Join CategoryTypes ct ON c.TypeId = ct.Id
+                WHERE e.StartDateTime >= @StartDate
+                And e.StartDateTime < @EndDate";
+
+            if (FilterFlag)
+            {
+                query += "And e.CategoryId = @CategoryId";
+            }
+
+            query += "ORDER BY e.StartDateTime";
+
+            var rawItems = new List<RawCalendarItem>();
+
+            using (var cmd = new SQLiteCommand((SQLiteConnection)Database.dbConnection))
+            {
+                cmd.CommandText = query;
+                cmd.Parameters.AddWithValue("@StartDate", actualStart.ToString("yyyy-MM-dd HH:mm:ss"));
+                cmd.Parameters.AddWithValue("@EndDate", actualEnd.ToString("yyyy-MM-dd HH:mm:ss"));
+
+            }
+            //// -----------------------------------------------------------------------
+            //// get all items first
+            //// -----------------------------------------------------------------------
+            //List<CalendarItem> items = GetCalendarItems(Start, End, FilterFlag, CategoryID);
 
             // -----------------------------------------------------------------------
             // Group by year/month
             // -----------------------------------------------------------------------
-            var GroupedByMonth = items.GroupBy(c => c.StartDateTime.Year.ToString("D4") + "/" + c.StartDateTime.Month.ToString("D2"));
+            //var GroupedByMonth = items.GroupBy(c => c.StartDateTime.Year.ToString("D4") + "/" + c.StartDateTime.Month.ToString("D2"));
 
-            // -----------------------------------------------------------------------
-            // create new list
-            // -----------------------------------------------------------------------
-            var summary = new List<CalendarItemsByMonth>();
-            foreach (var MonthGroup in GroupedByMonth)
-            {
-                // calculate totalBusyTime for this month, and create list of items
-                double total = 0;
-                var itemsList = new List<CalendarItem>();
-                foreach (var item in MonthGroup)
-                {
-                    // only count durations for non-availability items
-                    if (item.CategoryType != Category.CategoryType.Availability)
-                        total = total + item.DurationInMinutes;
+            //// -----------------------------------------------------------------------
+            //// create new list
+            //// -----------------------------------------------------------------------
+            //var summary = new List<CalendarItemsByMonth>();
+            //foreach (var MonthGroup in GroupedByMonth)
+            //{
+            //    // calculate totalBusyTime for this month, and create list of items
+            //    double total = 0;
+            //    var itemsList = new List<CalendarItem>();
+            //    foreach (var item in MonthGroup)
+            //    {
+            //        // only count durations for non-availability items
+            //        if (item.CategoryType != Category.CategoryType.Availability)
+            //            total = total + item.DurationInMinutes;
 
-                    itemsList.Add(item);
-                }
+            //        itemsList.Add(item);
+            //    }
 
-                // Add new CalendarItemsByMonth to our list
-                summary.Add(new CalendarItemsByMonth
-                {
-                    Month = MonthGroup.Key,
-                    Items = itemsList,
-                    TotalBusyTime = total
-                });
-            }
+            //    // Add new CalendarItemsByMonth to our list
+            //    summary.Add(new CalendarItemsByMonth
+            //    {
+            //        Month = MonthGroup.Key,
+            //        Items = itemsList,
+            //        TotalBusyTime = total
+            //    });
+            //}
 
             return summary;
+        }
+
+        private class RawCalendarItem
+        {
+            public int EventId { get; set; }
+            public DateTime StartDateTime { get; set; }
+            public double DurationInMinutes { get; set; }
+            public string Details { get; set; }
+            public int CategoryId { get; set; }
+            public string CategoryName { get; set; }
+            public Category.CategoryType CategoryType { get; set; }
         }
 
         // ============================================================================
