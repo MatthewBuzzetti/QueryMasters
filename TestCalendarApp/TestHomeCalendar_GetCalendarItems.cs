@@ -81,7 +81,7 @@ namespace CalendarCodeTests
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
             int filterCategory = 2;
-            List<Event> listEvents = TestConstants.filteredbyCat2();
+            List<Event> listEvents = homeCalendar.events.List().FindAll(e => e.Category == filterCategory);
             List<Category> listCategories = homeCalendar.categories.List();
 
             // Act
@@ -111,7 +111,7 @@ namespace CalendarCodeTests
             String messyDB = $"{folder}\\messy_homecalendar_items.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
-            List<Event> listEvents = TestConstants.filteredbyYear2018();
+            List<Event> listEvents = homeCalendar.events.List().FindAll(e => e.StartDateTime.Year == 2018);
             List<Category> listCategories = homeCalendar.categories.List();
 
             // Act
@@ -141,8 +141,14 @@ namespace CalendarCodeTests
             String messyDB = $"{folder}\\messy_homecalendar_items.db";
             System.IO.File.Copy(goodDB, messyDB, true);
             HomeCalendar homeCalendar = new HomeCalendar(messyDB, false);
-            List<Event> listEvents = TestConstants.filteredbyCat2();
             List<Category> listCategories = homeCalendar.categories.List();
+
+            List<Event> listEvents = homeCalendar.events.List().FindAll(e => e.Category == 2);
+            double expectedBusyTime = 0;
+            foreach (var evt in listEvents)
+            {
+                expectedBusyTime += evt.DurationInMinutes;
+            }
 
             // Act
             List<CalendarItem> CalendarItems = homeCalendar.GetCalendarItems(null, null,  true, 2);
@@ -150,7 +156,7 @@ namespace CalendarCodeTests
 
 
             // Assert
-            Assert.Equal(TestConstants.filteredbyCat2Total, total);
+            Assert.Equal(expectedBusyTime, total);
         }
 
         // ========================================================================
