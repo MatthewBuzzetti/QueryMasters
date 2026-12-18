@@ -372,3 +372,5 @@ QueryMasters/articles
 
 QueryMasters/log.txt
 QueryMasters/index.md
+# Visual Studio "Local History" extension backups
+.vshistory/
